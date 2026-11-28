@@ -102,11 +102,14 @@ Chỉ dùng hai auditor riêng (mục "Chọn đường" dưới) khi config đ�
 
 `audit.via` trong config: `omp`, `orca`, hoặc `auto`. Mặc định `auto`.
 
+0. Chat đã nêu model hoặc CLI cho hai auditor (vd. "codex + gemini") → dùng đúng cặp đó, ưu tiên hơn `audit.models` và khám phá role. Không chạy được → in lỗi nguyên văn, hỏi một lần; không lặng lẽ đổi sang họ khác, model khác hay effort thấp hơn.
 1. `audit.models` có đủ hai selector khác họ model → dùng đúng cặp đó.
 2. `omp` hoặc `auto`, và session có task tool biết `model`: khám phá role, spawn hai task read-only.
 3. `orca` hoặc (`auto` mà bước 2 không tách được hai model): hai agent CLI khác nhau qua orca, trong worktree hiện tại, prompt read-only.
 4. Không có orca: delegator headless trên `PATH` (tên lệnh khám phá được, không hard-code đường dẫn nhà). Hai `--to` khác nhau, prompt read-only.
 5. Vẫn một model: hỏi một lần. Không bịa auditor thứ hai. Không chấm dual-audit.
+
+Timeout của mỗi lượt auditor tối thiểu 20 phút, cao hơn nếu PR lớn hoặc effort cao; truyền cờ timeout của CLI/tool nếu có, vì mặc định của runtime có thể chỉ vài phút. Ghi timeout đã đặt vào `state.json`.
 
 `review` không tạo worktree git, không `orca worktree create`, không checkout. Orca chỉ được mở terminal agent trong worktree hiện tại, hoặc gọi headless.
 
@@ -208,7 +211,7 @@ Dù hai auditor im: secret, commit lạ, convention commit, mất code base khi 
 | `gh` không auth | Dừng intake. Không review diff đoán từ thư mục local trừ khi người dùng đưa đúng head SHA và diff |
 | Không có task tool | Sang orca, rồi headless |
 | Orca không chạy | Không tự mở app để review. Sang headless hoặc hỏi |
-| Một auditor timeout | Không chấm bằng auditor còn lại. Chạy lại auditor đó một lần, hoặc hỏi |
+| Một auditor timeout | Không chấm bằng auditor còn lại. Chạy lại auditor đó một lần, cùng model và effort, timeout gấp đôi; vẫn quá hạn → ghi `state.json`, hỏi. Không tự hạ model hay effort |
 | Auditor phụ hết hạn mức, hoặc model không chạy | Không chấm bằng một auditor, không thử lại vòng lặp. Ghi `$work/state.json` (`{pr, head, model, done: [...], error, a_r1}`) và in lỗi nguyên văn (có giờ reset nếu Codex báo). Có `audit.backup_model` khác họ với parent → hỏi một lần có dùng không; không có → hỏi chờ hay đổi model |
 | Auditor sửa tree trong `review` | Dừng. Báo file. Không dọn |
 | Lệnh test không khám phá được | Ghi "chưa chạy được". Không bịa lệnh, không bịa kết quả |

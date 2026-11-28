@@ -121,10 +121,10 @@ Khác nhau trong `review` → dừng. Không revert.
 ## Khám phá model trên omp
 
 ```bash
-omp config get internal.modelRoles
+omp config get modelRoles
 ```
 
-Chọn hai role mà model id khác nhau, và khác model của parent nếu còn lựa chọn. Parent là tác giả: cả hai phải khác họ implementer, không chỉ khác model id. Không ghi selector của máy này vào skill. Role không đọc được → hỏi một lần.
+In JSON `{role: "provider/model-id[:effort]"}`. Chọn hai role mà model id khác nhau, và khác model của parent nếu còn lựa chọn. Parent là tác giả: cả hai phải khác họ implementer, không chỉ khác model id. Họ xét theo model id, không theo provider: một provider có thể phục vụ model của họ khác (vd. một provider proxy chạy cả Claude lẫn Gemini). Không ghi selector của máy này vào skill. Role không đọc được → hỏi một lần.
 
 Spawn một lượt, song song, agent read-only (`scout`, hoặc agent review mà tài liệu session ghi là không ghi file). Mỗi task một `model`. Prompt vòng 1 giống hệt nhau và không chứa finding của ai.
 

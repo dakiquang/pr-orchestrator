@@ -44,6 +44,8 @@ A PR with no mode runs `review`.
 - On your own PR (author matches any `gh` login on the machine), the comment drops the mention and the personal voice: score and findings only.
 - When the running agent wrote or committed part of the diff, it does not review it: two external auditors from model families other than the implementer's score it, or the run asks.
 - Auditor logs copy each command verbatim and list per-file coverage; a miscopied command is a method note, not a rejection, and code files nobody read cap the score.
+- Before a commit or push, the commit email (`commit_email`) and the `gh` account are checked; before a push or merge, the workflows it triggers are listed, saying whether anything releases or deploys. With no `merge.method`, the method is inferred from the base branch history before asking.
+- A fix to the lower PR of a stack is carried to the upper PR, rewritten if the upper PR changed that code, and retested there.
 
 ## Scoring
 

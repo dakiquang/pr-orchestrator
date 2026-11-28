@@ -14,12 +14,14 @@ SCRIPT = ROOT / "skill" / "scripts" / "ci_check.py"
 HEAD = "a" * 40
 
 
-def check_run(name, status="completed", conclusion="success"):
-    return {"name": name, "status": status, "conclusion": conclusion, "head_sha": HEAD}
+def check_run(name, status="completed", conclusion="success", started_at="2026-11-28T10:00:00Z"):
+    return {"name": name, "status": status, "conclusion": conclusion, "head_sha": HEAD, "started_at": started_at}
 
 
-def workflow_run(name, status="completed", conclusion="success"):
-    return {"id": 1, "name": name, "status": status, "conclusion": conclusion, "head_sha": HEAD}
+def workflow_run(name, status="completed", conclusion="success", run_number=1, event="pull_request",
+                 created_at="2026-11-28T10:00:00Z"):
+    return {"id": run_number, "name": name, "workflow_id": 11, "event": event, "run_number": run_number,
+            "created_at": created_at, "status": status, "conclusion": conclusion, "head_sha": HEAD}
 
 
 def pr(rollup, state="OPEN", head=HEAD):
@@ -96,11 +98,55 @@ class CICheckTests(unittest.TestCase):
         code, result, _ = self.run_check({"pr": pr(rollup), "check_runs": [check_run("test")]})
         self.assertEqual((code, result["status"]), (2, "pending"))
 
-    def test_moved_head_or_closed_pr_is_not_judged(self):
-        for scenario in ({"pr": pr(GREEN_ROLLUP, head="b" * 40)}, {"pr": pr(GREEN_ROLLUP, state="CLOSED")}):
+    def test_moved_head_is_head_moved_and_closed_pr_is_not_open(self):
+        for scenario, status in (({"pr": pr(GREEN_ROLLUP, head="b" * 40)}, "head_moved"),
+                                 ({"pr": pr(GREEN_ROLLUP, state="CLOSED")}, "not_open"),
+                                 ({"pr": pr(GREEN_ROLLUP, state="MERGED")}, "not_open")):
             with self.subTest(pr=scenario["pr"]):
                 code, result, _ = self.run_check(scenario)
-                self.assertEqual((code, result["status"]), (3, "head_moved"))
+                self.assertEqual((code, result["status"]), (3, status))
+
+    def test_a_superseded_cancelled_run_does_not_fail_a_newer_green_run(self):
+        rollup = [{"__typename": "CheckRun", "name": "test", "workflowName": "ci", "status": "COMPLETED",
+                   "conclusion": "CANCELLED", "startedAt": "2026-11-28T10:00:00Z"},
+                  {"__typename": "CheckRun", "name": "test", "workflowName": "ci", "status": "COMPLETED",
+                   "conclusion": "SUCCESS", "startedAt": "2026-11-28T10:05:00Z"}]
+        code, result, _ = self.run_check({
+            "pr": pr(rollup),
+            "check_runs": [check_run("test", conclusion="cancelled", started_at="2026-11-28T10:00:00Z"),
+                           check_run("test", started_at="2026-11-28T10:05:00Z")],
+            "workflow_runs": [workflow_run("ci", conclusion="cancelled", run_number=1),
+                              workflow_run("ci", run_number=2, created_at="2026-11-28T10:05:00Z")]})
+        self.assertEqual((code, result["status"]), (0, "success"), result)
+
+    def test_the_newest_failed_run_still_fails(self):
+        code, result, _ = self.run_check({
+            "pr": pr(GREEN_ROLLUP), "check_runs": [check_run("test")],
+            "workflow_runs": [workflow_run("ci", run_number=1),
+                              workflow_run("ci", conclusion="failure", run_number=2,
+                                           created_at="2026-11-28T10:05:00Z")]})
+        self.assertEqual((code, result["status"]), (1, "failed"))
+
+    def test_gh_user_keeps_the_configured_github_host(self):
+        log = self.tmp / "calls.jsonl"
+        self.env["GH_HOST"] = "github.example.com"
+        code, result, _ = self.run_check({"pr": pr(GREEN_ROLLUP), "check_runs": [check_run("test")],
+                                          "log": str(log)}, "--gh-user", "someone")
+        calls = [json.loads(line) for line in log.read_text().splitlines()]
+        self.assertEqual(code, 0, result)
+        self.assertIn("github.example.com", calls[0]["args"])
+        self.assertTrue(all(call["host"] == "github.example.com" for call in calls))
+
+    def test_a_token_across_the_error_cut_is_still_redacted(self):
+        secret = "tok-" + "x" * 60
+        padding = "e" * 470
+        code, result, proc = self.run_check(
+            {"pr": pr(GREEN_ROLLUP), "token": secret,
+             "fail": {"pr view": {"code": 1, "stderr": "$GH_TOKEN" + padding}}},
+            "--gh-user", "someone")
+        self.assertEqual(code, 4)
+        self.assertNotIn(secret[-20:], proc.stdout + proc.stderr)
+
 
     def test_gh_failure_is_a_tool_error(self):
         code, result, _ = self.run_check({"pr": pr(GREEN_ROLLUP), "fail": {"pr view": {"code": 1,

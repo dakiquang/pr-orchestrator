@@ -92,7 +92,7 @@ gh pr diff <pr> --repo <slug>
 python3 <skill_dir>/scripts/ci_check.py --repo <slug> --pr <pr> --head <headRefOid> [--gh-user <gh_user>]
 ```
 
-`<skill_dir>` là thư mục chứa file SKILL.md này (đường dẫn tuyệt đối runtime đã dùng để đọc nó), không phải cwd: lệnh chạy trong repo đang review, và repo đó có thể có `scripts/` riêng. `scripts/ci_check.py` của skill là nguồn quyết định CI: chỉ đọc, xét rollup, check run của đúng `headRefOid` và GitHub Actions run kèm `conclusion` (workflow hỏng trước khi tạo job không có check trong rollup, nên rollup hay `gh pr checks` có thể xanh giả). In JSON; exit `0` success, `1` failed, `2` pending (gồm không có check nào), `3` head đã đổi hoặc PR không mở, `4` lỗi công cụ. Đây là CI từ xa, không phải "đã chạy test local".
+`<skill_dir>` là thư mục chứa file SKILL.md này (đường dẫn tuyệt đối runtime đã dùng để đọc nó), không phải cwd: lệnh chạy trong repo đang review, và repo đó có thể có `scripts/` riêng. `scripts/ci_check.py` của skill là nguồn quyết định CI: chỉ đọc, xét rollup, check run của đúng `headRefOid` và GitHub Actions run kèm `conclusion` (workflow hỏng trước khi tạo job không có check trong rollup, nên rollup hay `gh pr checks` có thể xanh giả). Chỉ run mới nhất của mỗi workflow và check mới nhất của mỗi tên được tính; run đã bị run mới thay trên cùng head không quyết định CI. In JSON; exit `0` success, `1` failed, `2` pending (gồm không có check nào), `3` với status `head_moved` (head khác SHA đã review) hoặc `not_open` (PR đã đóng hoặc merge), `4` lỗi công cụ. Có `--gh-user` thì token lấy cho host trong `GH_HOST` (mặc định `github.com`). Đây là CI từ xa, không phải "đã chạy test local".
 
 Xác định `self_review` (PR của chính người chạy skill):
 
@@ -206,7 +206,7 @@ Không trừ hai lần cho cùng một finding.
 
 ## 8. Comment, merge, release, sync
 
-Ngay trước comment hoặc merge: đọc lại `headRefOid` và chạy lại lệnh `<skill_dir>/scripts/ci_check.py` ở mục 1 với SHA đã review. Exit `3` (head khác SHA đã review) → review lại phần mới, không đăng điểm cũ, không merge. Exit `1` → không merge.
+Ngay trước comment hoặc merge: đọc lại `headRefOid` và chạy lại lệnh `<skill_dir>/scripts/ci_check.py` ở mục 1 với SHA đã review. Exit `3` `head_moved` → review lại phần mới, không đăng điểm cũ, không merge. Exit `3` `not_open` → dừng, báo trạng thái PR, không review lại. Exit `1` hoặc `4` → không merge.
 
 Comment: điền [templates/pr-comment.md](templates/pr-comment.md) theo `language` và `voice`; `self_review` thì theo mục "PR của chính mình" trong template. Không khen thừa. Không câu nào vượt quá bằng chứng ở mục 3–5. Đăng bằng `gh pr comment <n> --repo <slug> --body-file <file>` chỉ khi mode và chat cho phép. Body để ở file tạm ngoài repo.
 

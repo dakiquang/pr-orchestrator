@@ -79,7 +79,7 @@ Config thiếu field → dùng mặc định của skill, rồi vẫn khám phá
 
 Tách args: mode, một hoặc nhiều PR (URL hoặc số), `--target`, `--filter`.
 
-Nhiều PR (tối đa 3, hoặc ~2.000 dòng diff tổng; vượt thì chạy riêng): intake từng PR, một `$work` và một phiên auditor phụ chung, mỗi finding ghi `pr`. PR nối nhau (base là head của PR khác) thì ghi quan hệ vào prompt; mỗi diff so với base của chính PR đó. Chấm, cổng, comment, merge vẫn riêng từng PR.
+Nhiều PR (tối đa 3, hoặc ~2.000 dòng diff tổng; vượt thì chạy riêng): intake từng PR, một `$work` và một phiên auditor phụ chung, mỗi finding ghi `pr`. PR nối nhau (base là head của PR khác) thì ghi quan hệ vào prompt; mỗi diff so với base của chính PR đó. Chấm, cổng, comment, merge vẫn riêng từng PR. Một PR đơn vượt ~2.000 dòng: coverage bắt buộc, auditor phụ có thể chia theo nhóm file ([executors.md](executors.md)).
 
  `--wait` / `--background` chỉ là gợi ý chờ auditor, không mở thêm quyền sửa.
 
@@ -99,7 +99,7 @@ Xác định `self_review` (PR của chính người chạy skill):
 gh auth status --hostname <host> --json hosts --jq '.hosts[][].login'
 ```
 
-`self_review` = `author.login` của PR, không phân biệt hoa thường, nằm trong tập login đó hợp với `self_logins` của config. Một người có thể đăng nhập nhiều tài khoản gh; `gh api user` chỉ thấy tài khoản active nên không đủ. `self_review` chỉ đổi cách viết comment ([templates/pr-comment.md](templates/pr-comment.md)), không đổi cách chấm hay cổng.
+`self_review` = `author.login` của PR, không phân biệt hoa thường, nằm trong tập login đó hợp với `self_logins` của config. Một người có thể đăng nhập nhiều tài khoản gh; `gh api user` chỉ thấy tài khoản active nên không đủ. `self_review` chỉ đổi cách viết comment ([templates/pr-comment.md](templates/pr-comment.md)), không đổi cách chấm hay cổng. Khác với nó, parent là tác giả của diff (viết hoặc commit trong phiên này) đổi cách chấm: xem mục "Parent là tác giả" trong [executors.md](executors.md).
 
 So sánh head với base bằng API đọc, không fetch:
 
@@ -139,7 +139,7 @@ Parent đọc toàn bộ diff song song với hai auditor. Không giao diff rồ
 
 Hai auditor là hai model khác họ (khác model id, không chỉ khác mức effort). Chúng audit lẫn nhau về cách tìm và cách kiểm chứng, không chỉ về kết luận.
 
-Mặc định: luồng chính là auditor A, cộng **một** auditor phụ khác họ (Codex CLI headless). Parent ghi log của mình trước khi đọc log phụ. Hai auditor riêng (omp/orca) chỉ khi `audit.mode: two` hoặc người dùng yêu cầu. Chi tiết: [executors.md](executors.md).
+Mặc định: luồng chính là auditor A, cộng **một** auditor phụ khác họ (Codex CLI headless). Parent ghi log của mình trước khi đọc log phụ. Hai auditor riêng (omp/orca) khi `audit.mode: two`, khi người dùng yêu cầu, hoặc bắt buộc khi parent là tác giả. Chi tiết: [executors.md](executors.md).
 
 Một model, hoặc hai lần cùng model: không phải audit chéo. Không chấm như thể đã có hai model. Hỏi một lần model thứ hai, hoặc dừng phần điểm dual-audit và nói rõ.
 

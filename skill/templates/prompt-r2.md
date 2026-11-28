@@ -10,6 +10,8 @@ For every finding, re-read the cited file and lines yourself, then give one verd
 - reject: wrong line, the command could not produce the claim, a pre-existing defect counted as the PR's, a required caller ignored, or it contradicts a stated repository rule.
 - unverified: the claim may be true but the log is not enough to re-check it.
 
+If the cited line contains the claim and your own re-check reproduces it, but the logged command is miscopied (for example quoting or escapes differ), answer unverified with a reason that starts "method transcription:". Do not reject for that alone.
+
 Do not add new findings. Same rules as round 1: read-only, no network.
 
 Output only this YAML:

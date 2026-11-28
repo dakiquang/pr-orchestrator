@@ -14,6 +14,15 @@ Khi skill chạy trong một luồng chính đang sống (session có model riê
 - Vòng 2: auditor phụ nối tiếp đúng phiên vòng 1 và nhận log của parent. Parent tự audit log của auditor phụ theo hợp đồng vòng 2, ghi phán quyết từng finding.
 - Parent vẫn giữ vai tổng hợp cuối và bước đọc lại `file:line`. Finding mà chỉ parent tìm và chỉ parent `accept` không đủ: cần auditor phụ `accept`, hoặc parent ghi rõ vì sao lời `reject` của phụ sai.
 
+### Parent là tác giả
+
+Parent là tác giả khi parent đã viết hoặc commit bất kỳ dòng nào của diff trong phiên này, hoặc PR do một runner tạo với implementer cùng họ model với parent. Khi đó mặc định ở trên không dùng được: người viết không tự chấm.
+
+- Bắt buộc mode `two` (mục "Chọn đường"): hai auditor riêng, khác họ nhau và đều khác họ implementer. Parent không là auditor A.
+- Finding chỉ đến từ hai auditor. Parent vẫn đọc lại `file:line` và áp cổng, nhưng không thêm finding nguồn `parent` và không loại finding của auditor chỉ bằng lý do của mình khi auditor kia không `reject`.
+- Không đủ hai họ model khác implementer → hỏi một lần; không chấm, không hạ chuẩn về một auditor.
+- Ghi vào "Nguồn review": parent là tác giả, đã dùng mode `two`.
+
 ### Kiểm auditor phụ trước — parent, trước khi tải input
 
 `audit.preflight` (mặc định true): một lượt rất ngắn, tốn một ít quota, để biết sớm model có chạy không.
@@ -87,7 +96,7 @@ codex exec resume "$thread" --skip-git-repo-check -m "$model" -c 'sandbox_mode="
 
 Trước vòng 1 và sau vòng 2, `git status --porcelain` của repo phải giống nhau. Khác trong `review` → dừng, không revert.
 
-Chỉ dùng hai auditor riêng (mục "Chọn đường" dưới) khi config đặt `audit.mode: two`, hoặc người dùng yêu cầu.
+Chỉ dùng hai auditor riêng (mục "Chọn đường" dưới) khi config đặt `audit.mode: two`, khi người dùng yêu cầu, hoặc khi parent là tác giả (bắt buộc).
 
 ## Chọn đường (mode `two`)
 
@@ -115,7 +124,7 @@ Khác nhau trong `review` → dừng. Không revert.
 omp config get internal.modelRoles
 ```
 
-Chọn hai role mà model id khác nhau, và khác model của parent nếu còn lựa chọn. Không ghi selector của máy này vào skill. Role không đọc được → hỏi một lần.
+Chọn hai role mà model id khác nhau, và khác model của parent nếu còn lựa chọn. Parent là tác giả: cả hai phải khác họ implementer, không chỉ khác model id. Không ghi selector của máy này vào skill. Role không đọc được → hỏi một lần.
 
 Spawn một lượt, song song, agent read-only (`scout`, hoặc agent review mà tài liệu session ghi là không ghi file). Mỗi task một `model`. Prompt vòng 1 giống hệt nhau và không chứa finding của ai.
 
@@ -149,6 +158,10 @@ Hai lần gọi, hai đích khác nhau, prompt trên stdin, timeout đủ dài, 
 
 Cùng input cho mọi auditor, theo [templates/prompt-r1.md](templates/prompt-r1.md): mỗi PR `pr<n>.diff`, `pr<n>.json` (body, commit kèm message), snapshot `head<n>/` (và `base<n>/` nếu có), rule repo đã đọc, config nếu có. Auditor đọc file local, không gọi mạng. Mẫu giữ nguyên lệnh cấm và YAML output; không viết lại tay.
 
+`cmd` trong log là lệnh đã chạy, chép nguyên văn; một lệnh chép sai làm vòng 2 không kiểm lại được. `coverage` liệt kê mọi file được giao với `full`, `partial` hoặc `no`.
+
+Một PR đơn vượt ~2.000 dòng diff: coverage bắt buộc. Được chia auditor phụ theo nhóm file (nhiều lần `codex exec`, cùng prompt, mỗi lần một danh sách ở "Files assigned to you"); ghi nhóm vào log. Vòng 2 resume đúng phiên của nhóm chứa file được trích.
+
 Parent không biết model id đã chạy, hoặc hai log cùng họ model → huỷ cặp, chọn lại. Không chấm trên cặp đó.
 
 `introduced_by_pr: unknown` không được trừ điểm. Parent xác minh hoặc để ngoài điểm.
@@ -161,7 +174,7 @@ Mỗi auditor đọc lại dòng bên kia đã trích. Với từng finding:
 |---|---|
 | `accept` | Cách tìm có đường, dòng trích chứa đúng claim, kiểm chứng tái hiện được, không lẫn lỗi có từ trước |
 | `reject` | Sai dòng, lệnh không thể ra claim đó, coi lỗi cũ là lỗi PR, bỏ caller bắt buộc, trái rule repo đã nêu |
-| `unverified` | Claim có thể đúng nhưng log không đủ để kiểm lại |
+| `unverified` | Claim có thể đúng nhưng log không đủ để kiểm lại. Dòng trích đúng và tự kiểm lại ra claim, nhưng lệnh trong log chép sai: `unverified` với lý do `method transcription:`, không `reject` |
 
 Không thêm finding mới ở vòng 2. Finding mới chỉ từ vòng 1 hoặc từ parent sau khi parent tự kiểm chứng và ghi nguồn `parent`.
 
@@ -176,6 +189,7 @@ Vào điểm chỉ khi:
 1. Parent đọc lại `file:line` trên revision head của PR, hoặc chạy lại lệnh đọc đã trích và output khớp claim.
 2. Auditor kia không `reject` vì lý do parent xác nhận. Nếu kia `reject` mà parent vẫn thấy evidence: ghi vì sao lời reject sai, rồi mới giữ.
 3. `introduced_by_pr` là true, đã đối chiếu base.
+4. Coverage: hợp coverage của hai auditor. File code trong diff mà cả hai đều `no` → ghi "chưa kiểm" trong báo cáo và áp trần coverage trong [gates.md](gates.md). Đọc nó thì parent tự đọc và ghi nguồn `parent`, trừ khi parent là tác giả.
 
 Cả hai `accept` mà parent không mở được dòng → không vào điểm. Ghi chưa kiểm chứng.
 

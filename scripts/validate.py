@@ -102,6 +102,13 @@ for line in lines:
     elif parent in ("audit", "merge"):
         check(re.search(rf"`{parent}\.{key}[`: ]", skill_text), f"config: `{parent}.{key}` not documented in skill/*.md")
 
+# Audit method contract: commands logged verbatim, per-file coverage, and no reject for a miscopied command alone.
+r1 = (SKILL / "templates" / "prompt-r1.md").read_text(encoding="utf-8")
+r2 = (SKILL / "templates" / "prompt-r2.md").read_text(encoding="utf-8")
+check("verbatim" in r1, "prompt-r1.md: commands must be logged verbatim")
+check("coverage:" in r1, "prompt-r1.md: missing per-file coverage")
+check("method transcription" in r2, "prompt-r2.md: missing the method transcription verdict")
+
 for path in [p for p in SKILL.rglob("*") if p.is_file()] + [README]:
     text = path.read_text(encoding="utf-8")
     check(not re.search(r"/Users/|/home/\w", text), f"{path.name}: personal path")

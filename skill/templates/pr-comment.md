@@ -31,7 +31,7 @@ Finding loại bỏ thì một dòng lý do, không giải thích dài.
 - **Auditor:** <model A> và <model B> — audit chéo cách tìm và cách kiểm chứng. Bất đồng: <ngắn, hoặc không>
 - **Parent:** đã đọc lại dòng được trích trước khi cho vào điểm
 - **Rule / issue:** <path rule đã áp, id issue, hoặc "không lấy được issue — chấm theo mô tả PR">
-- **CI:** <trạng thái gh pr checks. Không ghi là test local nếu chưa chạy>
+- **CI:** <status và exit của scripts/ci_check.py trên SHA đã review, kèm lý do nếu không success. Không ghi là test local nếu chưa chạy>
 
 ### Cổng merge
 - Blocker: <số, file:line, hoặc không>

@@ -102,6 +102,10 @@ for line in lines:
     elif parent in ("audit", "merge"):
         check(re.search(rf"`{parent}\.{key}[`: ]", skill_text), f"config: `{parent}.{key}` not documented in skill/*.md")
 
+# Bundled scripts run from the skill directory, never relative to the repository under review.
+check("<skill_dir>/scripts/ci_check.py" in main, "SKILL.md: ci_check.py must be invoked as <skill_dir>/scripts/ci_check.py")
+check(not re.search(r"python3 scripts/ci_check", skill_text), "skill: ci_check.py invoked relative to the reviewed repository")
+
 for path in [p for p in SKILL.rglob("*") if p.is_file()] + [README]:
     text = path.read_text(encoding="utf-8")
     check(not re.search(r"/Users/|/home/\w", text), f"{path.name}: personal path")

@@ -10,7 +10,7 @@ Cổng mở khi tất cả đúng:
 
 1. Điểm ≥ ngưỡng, tính sau trần.
 2. Không còn blocker, và không còn finding important nào do PR gây ra (mọi loại, không chỉ đúng đắn hoặc bảo mật).
-3. Test bắt buộc không fail. CI bắt buộc xanh nếu `merge.require_ci` là true. Mặc định `require_ci: false` — khi đó CI đỏ không tự chặn, nhưng phải ghi trạng thái thật, không ghi là xanh.
+3. Test bắt buộc không fail. CI lấy từ `scripts/ci_check.py` trên đúng SHA đã review: exit `1` (failed) và exit `4` (không đọc được CI) luôn đóng cổng, kể cả khi `merge.require_ci` là false. `require_ci: true` đòi thêm exit `0`, nên pending hoặc không có check nào cũng đóng cổng. Mặc định `require_ci: false` — khi đó pending không tự chặn, nhưng phải ghi trạng thái thật, không ghi là xanh.
 4. PR mở, mergeable, không conflict.
 5. Không còn review request chưa giải mà repo coi là bắt buộc.
 6. Head của PR vẫn là SHA đã review. Có commit mới → review lại phần mới trước.
@@ -67,7 +67,7 @@ Ví dụ neo (review thật, cùng rubric mặc định):
 | Điều kiện | Verdict |
 |---|---|
 | Cổng merge mở (mục Cổng merge, điều 1–7) | Có thể merge |
-| Không blocker, test bắt buộc không fail, nhưng cổng đóng (dưới ngưỡng, còn important, CI bắt buộc đỏ, không mergeable, còn review request bắt buộc) | Nên sửa trước khi merge |
+| Không blocker, test bắt buộc không fail, nhưng cổng đóng (dưới ngưỡng, còn important, CI failed, CI bắt buộc chưa xanh, không mergeable, còn review request bắt buộc) | Nên sửa trước khi merge |
 | Còn blocker, hoặc test bắt buộc fail | Chưa nên merge |
 
 ## Vòng sửa

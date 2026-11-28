@@ -28,7 +28,8 @@ Finding loại bỏ thì một dòng lý do, không giải thích dài.
 <câu mở — xem cuối file>
 
 ### Nguồn review
-- **Auditor:** <model A> và <model B> — audit chéo cách tìm và cách kiểm chứng. Bất đồng: <ngắn, hoặc không>
+- **Auditor:** <model A> và <model B> — audit chéo cách tìm và cách kiểm chứng. Bất đồng: <ngắn, hoặc không>. <Parent là tác giả: "Parent là tác giả — mode two, parent không là auditor">
+- **Coverage:** <đủ, hoặc danh sách file chưa kiểm>
 - **Parent:** đã đọc lại dòng được trích trước khi cho vào điểm
 - **Rule / issue:** <path rule đã áp, id issue, hoặc "không lấy được issue — chấm theo mô tả PR">
 - **CI:** <status và exit của scripts/ci_check.py trên SHA đã review, kèm lý do nếu không success. Không ghi là test local nếu chưa chạy>

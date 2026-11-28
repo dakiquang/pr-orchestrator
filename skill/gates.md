@@ -35,6 +35,8 @@ Cổng mở chỉ nói PR đạt về kỹ thuật. Được merge hay không c�
 | Còn finding important về đúng đắn hoặc bảo mật | 7.5 |
 | Test bắt buộc fail vì PR | 7.5 |
 
+Coverage: còn file code trong diff mà cả hai auditor đều ghi `no` (và parent chưa tự đọc) → trần 8.5, ghi "chưa kiểm" từng file. Trần này không do PR gây ra và tự nó không đóng cổng.
+
 Blocker có từ trước không kích trần. Ghi riêng.
 
 Nit không kích trần, không chặn merge. Vẫn liệt kê.

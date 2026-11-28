@@ -17,7 +17,8 @@ def main():
     scenario = json.loads(open(os.environ["FAKE_GH_SCENARIO"], encoding="utf-8").read())
     if scenario.get("log"):
         with open(scenario["log"], "a", encoding="utf-8") as handle:
-            handle.write(json.dumps({"args": args, "token": os.environ.get("GH_TOKEN")}) + "\n")
+            handle.write(json.dumps({"args": args, "token": os.environ.get("GH_TOKEN"),
+                                     "host": os.environ.get("GH_HOST")}) + "\n")
     key = " ".join(args[:2])
     failure = scenario.get("fail", {}).get(key)
     if failure:

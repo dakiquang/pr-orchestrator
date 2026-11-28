@@ -40,6 +40,7 @@ A PR with no mode runs `review`.
 - No force-push, `--no-verify`, destructive reset or secret commit.
 - Permission covers one PR. Anything else needs a separate request.
 - Commands are discovered from the repository, never guessed.
+- CI is decided by [`ci_check.py`](skill/scripts/ci_check.py) on the reviewed head, read-only: rollup, the head's check runs and GitHub Actions run conclusions (a workflow that fails before creating jobs has no check in the rollup). A failed CI always closes the merge gate.
 - On your own PR (author matches any `gh` login on the machine), the comment drops the mention and the personal voice: score and findings only.
 
 ## Scoring
@@ -69,8 +70,9 @@ Then ask your agent to run it on a PR. The instructions are written in Vietnames
 
 ```bash
 python3 scripts/validate.py
+python3 -m unittest discover -s tests -v
 ```
 
-CI runs the same check on every push: required metadata, internal links (README included), a rubric with non-negative weights that sums to 100 and matches every published rubric table, every config key documented in the skill, and no personal paths or secrets.
+CI runs both on every push: required metadata, internal links (README included), a rubric with non-negative weights that sums to 100 and matches every published rubric table, every config key documented in the skill, no personal paths or secrets, and `ci_check.py` against a stand-in `gh`.
 
 Built by [Quang Dang](https://quangdk.com).

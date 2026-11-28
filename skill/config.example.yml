@@ -33,7 +33,7 @@ rubric:
 merge:
   min_score: 8.0
   method: "" # trống = hỏi hoặc lấy method repo cho phép
-  require_ci: false
+  require_ci: false # true = đòi scripts/ci_check.py exit 0; CI failed (exit 1) luôn đóng cổng kể cả khi false
 
 commit_convention_doc: "" # path tài liệu convention trong repo, nếu có
 forbid_ai_attribution: true

@@ -16,12 +16,12 @@ Khi skill chạy trong một luồng chính đang sống (session có model riê
 
 ### Parent là tác giả
 
-Parent là tác giả khi parent đã viết hoặc commit bất kỳ dòng nào của diff trong phiên này, hoặc PR do một runner tạo với implementer cùng họ model với parent. Khi đó mặc định ở trên không dùng được: người viết không tự chấm.
+Parent là tác giả khi parent đã viết hoặc commit bất kỳ dòng nào của diff trong phiên này, hoặc PR do một runner tạo với implementer cùng họ model với parent. Khi đó mặc định ở trên không dùng được: phiên đã viết không tự chấm, vì nó mang sẵn ngữ cảnh lúc viết.
 
-- Bắt buộc mode `two` (mục "Chọn đường"): hai auditor riêng, khác họ nhau và đều khác họ implementer. Parent không là auditor A.
+- Bắt buộc mode `two` (mục "Chọn đường"): hai auditor riêng, chạy phiên mới, khác họ nhau. Một trong hai được cùng họ, kể cả cùng model, với implementer. Phiên parent không là auditor A.
 - Finding chỉ đến từ hai auditor. Parent vẫn đọc lại `file:line` và áp cổng, nhưng không thêm finding nguồn `parent` và không loại finding của auditor chỉ bằng lý do của mình khi auditor kia không `reject`.
-- Không đủ hai họ model khác implementer → hỏi một lần; không chấm, không hạ chuẩn về một auditor.
-- Ghi vào "Nguồn review": parent là tác giả, đã dùng mode `two`.
+- Không đủ hai họ model khác nhau → hỏi một lần; không chấm, không hạ chuẩn về một auditor.
+- Ghi vào "Nguồn review": parent là tác giả, đã dùng mode `two`, model của hai auditor.
 
 ### Kiểm auditor phụ trước — parent, trước khi tải input
 
@@ -124,7 +124,7 @@ Khác nhau trong `review` → dừng. Không revert.
 omp config get modelRoles
 ```
 
-In JSON `{role: "provider/model-id[:effort]"}`. Chọn hai role mà model id khác nhau, và khác model của parent nếu còn lựa chọn. Parent là tác giả: cả hai phải khác họ implementer, không chỉ khác model id. Họ xét theo model id, không theo provider: một provider có thể phục vụ model của họ khác (vd. một provider proxy chạy cả Claude lẫn Gemini). Không ghi selector của máy này vào skill. Role không đọc được → hỏi một lần.
+In JSON `{role: "provider/model-id[:effort]"}`. Chọn hai role mà model id khác nhau, và khác model của parent nếu còn lựa chọn. Parent là tác giả: hai auditor phải khác họ nhau; một trong hai được cùng họ implementer. Họ xét theo model id, không theo provider: một provider có thể phục vụ model của họ khác (vd. một provider proxy chạy cả Claude lẫn Gemini). Không ghi selector của máy này vào skill. Role không đọc được → hỏi một lần.
 
 Spawn một lượt, song song, agent read-only (`scout`, hoặc agent review mà tài liệu session ghi là không ghi file). Mỗi task một `model`. Prompt vòng 1 giống hệt nhau và không chứa finding của ai.
 

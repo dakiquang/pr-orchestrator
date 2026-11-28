@@ -16,12 +16,12 @@ Khi skill chạy trong một luồng chính đang sống (session có model riê
 
 ### Parent là tác giả
 
-Parent là tác giả khi parent đã viết hoặc commit bất kỳ dòng nào của diff trong phiên này, hoặc PR do một runner tạo với implementer cùng họ model với parent. Khi đó mặc định ở trên không dùng được: người viết không tự chấm.
+Parent là tác giả khi parent đã viết hoặc commit bất kỳ dòng nào của diff trong phiên này, hoặc PR do một runner tạo với implementer cùng họ model với parent. Khi đó mặc định ở trên không dùng được: phiên đã viết không tự chấm, vì nó mang sẵn ngữ cảnh lúc viết.
 
-- Bắt buộc mode `two` (mục "Chọn đường"): hai auditor riêng, khác họ nhau và đều khác họ implementer. Parent không là auditor A.
+- Bắt buộc mode `two` (mục "Chọn đường"): hai auditor riêng, chạy phiên mới, khác họ nhau. Một trong hai được cùng họ, kể cả cùng model, với implementer. Phiên parent không là auditor A.
 - Finding chỉ đến từ hai auditor. Parent vẫn đọc lại `file:line` và áp cổng, nhưng không thêm finding nguồn `parent` và không loại finding của auditor chỉ bằng lý do của mình khi auditor kia không `reject`.
-- Không đủ hai họ model khác implementer → hỏi một lần; không chấm, không hạ chuẩn về một auditor.
-- Ghi vào "Nguồn review": parent là tác giả, đã dùng mode `two`.
+- Không đủ hai họ model khác nhau → hỏi một lần; không chấm, không hạ chuẩn về một auditor.
+- Ghi vào "Nguồn review": parent là tác giả, đã dùng mode `two`, model của hai auditor.
 
 ### Kiểm auditor phụ trước — parent, trước khi tải input
 
@@ -102,11 +102,14 @@ Chỉ dùng hai auditor riêng (mục "Chọn đường" dưới) khi config đ�
 
 `audit.via` trong config: `omp`, `orca`, hoặc `auto`. Mặc định `auto`.
 
+0. Chat đã nêu model hoặc CLI cho hai auditor (vd. "codex + gemini") → dùng đúng cặp đó, ưu tiên hơn `audit.models` và khám phá role. Không chạy được → in lỗi nguyên văn, hỏi một lần; không lặng lẽ đổi sang họ khác, model khác hay effort thấp hơn.
 1. `audit.models` có đủ hai selector khác họ model → dùng đúng cặp đó.
 2. `omp` hoặc `auto`, và session có task tool biết `model`: khám phá role, spawn hai task read-only.
 3. `orca` hoặc (`auto` mà bước 2 không tách được hai model): hai agent CLI khác nhau qua orca, trong worktree hiện tại, prompt read-only.
 4. Không có orca: delegator headless trên `PATH` (tên lệnh khám phá được, không hard-code đường dẫn nhà). Hai `--to` khác nhau, prompt read-only.
 5. Vẫn một model: hỏi một lần. Không bịa auditor thứ hai. Không chấm dual-audit.
+
+Timeout của mỗi lượt auditor tối thiểu 20 phút, cao hơn nếu PR lớn hoặc effort cao; truyền cờ timeout của CLI/tool nếu có, vì mặc định của runtime có thể chỉ vài phút. Ghi timeout đã đặt vào `state.json`.
 
 `review` không tạo worktree git, không `orca worktree create`, không checkout. Orca chỉ được mở terminal agent trong worktree hiện tại, hoặc gọi headless.
 
@@ -121,10 +124,10 @@ Khác nhau trong `review` → dừng. Không revert.
 ## Khám phá model trên omp
 
 ```bash
-omp config get internal.modelRoles
+omp config get modelRoles
 ```
 
-Chọn hai role mà model id khác nhau, và khác model của parent nếu còn lựa chọn. Parent là tác giả: cả hai phải khác họ implementer, không chỉ khác model id. Không ghi selector của máy này vào skill. Role không đọc được → hỏi một lần.
+In JSON `{role: "provider/model-id[:effort]"}`. Chọn hai role mà model id khác nhau, và khác model của parent nếu còn lựa chọn. Parent là tác giả: hai auditor phải khác họ nhau; một trong hai được cùng họ implementer. Họ xét theo model id, không theo provider: một provider có thể phục vụ model của họ khác (vd. một provider proxy chạy cả Claude lẫn Gemini). Không ghi selector của máy này vào skill. Role không đọc được → hỏi một lần.
 
 Spawn một lượt, song song, agent read-only (`scout`, hoặc agent review mà tài liệu session ghi là không ghi file). Mỗi task một `model`. Prompt vòng 1 giống hệt nhau và không chứa finding của ai.
 
@@ -208,7 +211,7 @@ Dù hai auditor im: secret, commit lạ, convention commit, mất code base khi 
 | `gh` không auth | Dừng intake. Không review diff đoán từ thư mục local trừ khi người dùng đưa đúng head SHA và diff |
 | Không có task tool | Sang orca, rồi headless |
 | Orca không chạy | Không tự mở app để review. Sang headless hoặc hỏi |
-| Một auditor timeout | Không chấm bằng auditor còn lại. Chạy lại auditor đó một lần, hoặc hỏi |
+| Một auditor timeout | Không chấm bằng auditor còn lại. Chạy lại auditor đó một lần, cùng model và effort, timeout gấp đôi; vẫn quá hạn → ghi `state.json`, hỏi. Không tự hạ model hay effort |
 | Auditor phụ hết hạn mức, hoặc model không chạy | Không chấm bằng một auditor, không thử lại vòng lặp. Ghi `$work/state.json` (`{pr, head, model, done: [...], error, a_r1}`) và in lỗi nguyên văn (có giờ reset nếu Codex báo). Có `audit.backup_model` khác họ với parent → hỏi một lần có dùng không; không có → hỏi chờ hay đổi model |
 | Auditor sửa tree trong `review` | Dừng. Báo file. Không dọn |
 | Lệnh test không khám phá được | Ghi "chưa chạy được". Không bịa lệnh, không bịa kết quả |

@@ -7,6 +7,7 @@ language: vi
 voice: "a/anh" # người nói / cách gọi tác giả PR; không áp cho PR của chính mình
 self_logins: [] # login gh khác của chính mình; cộng với các login trong `gh auth status`
 gh_user: "" # login gh dùng cho mọi lệnh của skill (GH_TOKEN theo lệnh); trống = tài khoản active
+commit_email: "" # email commit bắt buộc khi skill commit/push (vd. noreply); trống = chỉ in ra để kiểm, không chặn
 
 audit:
   via: auto # auto | omp | orca; chỉ dùng khi mode: two

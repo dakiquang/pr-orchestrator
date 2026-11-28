@@ -42,8 +42,10 @@ A PR with no mode runs `review`.
 - Commands are discovered from the repository, never guessed.
 - CI is decided by [`ci_check.py`](skill/scripts/ci_check.py) on the reviewed head, read-only: rollup, the head's check runs and GitHub Actions run conclusions (a workflow that fails before creating jobs has no check in the rollup); only the newest run of each workflow counts. A failed or unreadable CI always closes the merge gate.
 - On your own PR (author matches any `gh` login on the machine), the comment drops the mention and the personal voice: score and findings only.
-- When the running agent wrote or committed part of the diff, it does not review it: two external auditors from model families other than the implementer's score it, or the run asks.
+- When the running agent wrote or committed part of the diff, that session does not review it: two fresh auditors from different model families score it (one may share the implementer's family), or the run asks.
 - Auditor logs copy each command verbatim and list per-file coverage; a miscopied command is a method note, not a rejection, and code files nobody read cap the score.
+- Before a commit or push, the commit email (`commit_email`) and the `gh` account are checked; before a push or merge, the workflows it triggers are listed, saying whether anything releases or deploys. With no `merge.method`, the method is inferred from the base branch history before asking.
+- A fix to the lower PR of a stack is carried to the upper PR, rewritten if the upper PR changed that code, and retested there.
 
 ## Scoring
 

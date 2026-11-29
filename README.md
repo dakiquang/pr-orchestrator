@@ -59,6 +59,8 @@ A PR with no mode runs `review`.
 
 Hard caps and merge gates are in [gates.md](skill/gates.md). A repository can override all of this with `.pr-orchestrator.yml`; see [config.example.yml](skill/config.example.yml).
 
+Merge decisions follow industry practice first: severity gates (blockers, important findings, failed or unreadable CI, failing required tests) block a merge regardless of the score, as in GitHub branch protection, SonarQube quality gates and CodeRabbit approval limits. The weighted score summarizes the rest; public sources (Google engineering practices, ISO/IEC 25010, PR-Agent, Qodo, CodeRabbit, SonarQube, review benchmarks) agree on what to check but publish no common split, so the weights are the skill's policy, and each category carries Google's "what to look for" checklist. One set applies to every PR. Each review records where the requirements came from; with no usable requirements the score is marked provisional instead of guessing that category.
+
 ## Install
 
 Copy `skill/` into your agent's skills folder as `pr-orchestrator`:

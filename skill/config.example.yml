@@ -37,6 +37,6 @@ merge:
   require_ci: false # true = đòi scripts/ci_check.py exit 0; exit 1 (failed) và 4 (không đọc được CI) luôn đóng cổng kể cả khi false
 
 commit_convention_doc: "" # path tài liệu convention trong repo, nếu có
-forbid_ai_attribution: true
+forbid_ai_attribution: true # áp cho commit/comment do skill tạo; không dùng để chấm PR của người khác
 issue_tracker: "" # linear | jira | github | none | trống = nhận từ link trong PR
 protected_paths: [] # prefix không được sửa; không có danh sách mặc định

@@ -10,7 +10,7 @@ Cổng mở khi tất cả đúng:
 
 1. Điểm ≥ ngưỡng, tính sau trần.
 2. Không còn blocker, và không còn finding important nào do PR gây ra (mọi loại, không chỉ đúng đắn hoặc bảo mật).
-3. Test bắt buộc không fail. CI lấy từ `scripts/ci_check.py` trên đúng SHA đã review: exit `1` (failed) và exit `4` (không đọc được CI) luôn đóng cổng, kể cả khi `merge.require_ci` là false. `require_ci: true` đòi thêm exit `0`, nên pending hoặc không có check nào cũng đóng cổng. Mặc định `require_ci: false` — khi đó pending không tự chặn, nhưng phải ghi trạng thái thật, không ghi là xanh.
+3. Test bắt buộc không fail. CI lấy từ `scripts/ci_check.py` trên đúng SHA đã review: exit `1` (failed) và exit `4` (không đọc được CI) luôn đóng cổng, kể cả khi `merge.require_ci` là false. Exit `2` (`pending`, `awaiting_approval`, `no_checks`) là CI chưa quyết được: `require_ci: true` đòi exit `0` nên cả ba đều đóng cổng; mặc định `require_ci: false` thì không tự chặn, nhưng phải ghi đúng status và lý do, không ghi là xanh hay hỏng.
 4. PR mở, mergeable, không conflict.
 5. Không còn review request chưa giải mà repo coi là bắt buộc.
 6. Head của PR vẫn là SHA đã review. Có commit mới → review lại phần mới trước.

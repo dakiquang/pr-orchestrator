@@ -71,9 +71,24 @@ class CICheckTests(unittest.TestCase):
                                                                          conclusion=None)]})
         self.assertEqual((code, result["status"]), (2, "pending"))
 
-    def test_no_checks_at_all_is_pending_not_success(self):
+    def test_no_checks_at_all_is_no_checks_not_success(self):
         code, result, _ = self.run_check({"pr": pr([])})
-        self.assertEqual((code, result["status"]), (2, "pending"))
+        self.assertEqual((code, result["status"]), (2, "no_checks"))
+
+    def test_a_workflow_waiting_for_maintainer_approval_is_not_a_failure(self):
+        code, result, _ = self.run_check({"pr": pr([]), "workflow_runs": [workflow_run("ci", conclusion="action_required")]})
+        self.assertEqual((code, result["status"]), (2, "awaiting_approval"), result)
+        self.assertTrue(any("approv" in reason for reason in result["reasons"]))
+
+    def test_a_real_failure_beside_a_pending_approval_still_fails(self):
+        code, result, _ = self.run_check({
+            "pr": pr(GREEN_ROLLUP), "check_runs": [check_run("lint", conclusion="failure")],
+            "workflow_runs": [workflow_run("ci", conclusion="action_required")]})
+        self.assertEqual((code, result["status"]), (1, "failed"))
+
+    def test_a_check_run_asking_for_action_is_a_failure_not_an_approval(self):
+        code, result, _ = self.run_check({"pr": pr(GREEN_ROLLUP), "check_runs": [check_run("security", conclusion="action_required")]})
+        self.assertEqual((code, result["status"]), (1, "failed"))
 
     def test_only_skipped_checks_are_pending(self):
         skipped = [{"__typename": "CheckRun", "name": "test", "status": "COMPLETED", "conclusion": "SKIPPED"}]

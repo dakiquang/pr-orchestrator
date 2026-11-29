@@ -1,6 +1,6 @@
-# Prompt vòng 2 (auditor, cùng phiên vòng 1)
+# Round-2 prompt (auditor, same session as round 1)
 
-Gửi bằng `codex exec resume <thread>` (xem executors.md). Parent chép nguyên `a-r1.yaml` vào chỗ `<…>`.
+Send with `codex exec resume <thread>` (see executors.md). The parent copies `a-r1.yaml` verbatim into the `<…>` slot.
 
 ```text
 Round 2. Below is the other auditor's round-1 log. Audit its method, not its tone.
@@ -26,7 +26,7 @@ verdicts:
     reason: one sentence
 
 Other auditor's log:
-<nội dung a-r1.yaml>
+<contents of a-r1.yaml>
 
-<Chỉ khi parent là tác giả và có mẫu repo tự cảnh báo (SKILL.md mục 4): thêm "Parent candidates (author mode): give each a verdict like the findings above; do not stay silent." kèm YAML của từng candidate `P1…` (cùng schema finding, có `file:line` của lời cảnh báo và của chỗ diff dùng mẫu đó). Không có thì bỏ khối này.>
+<Only when the parent is the author and found patterns the repo warns against (SKILL.md section 4): add "Parent candidates (author mode): give each a verdict like the findings above; do not stay silent." with the YAML of each candidate `P1…` (same finding schema, with the `file:line` of the warning and of the diff spot using that pattern). None: drop this block.>
 ```

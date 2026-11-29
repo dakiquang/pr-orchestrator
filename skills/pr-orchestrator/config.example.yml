@@ -1,0 +1,42 @@
+# Copy to `.pr-orchestrator.yml` at the repo root when you need overrides.
+# Every field is optional. Missing field → the skill discovers it; never use the example values below as real commands.
+# Command values below are placeholders, not a repo's defaults.
+
+repo: "" # owner/name; empty = inferred from git remote or the PR URL
+language: "" # language of PR comments; empty = follow the user's language
+voice: "a/anh" # speaker / how to address the PR author, for Vietnamese output only (ignored for other languages); not applied to your own PRs
+self_logins: [] # your other gh logins; added to the logins in `gh auth status`
+gh_user: "" # gh login used for every skill command (GH_TOKEN per command); empty = active account
+commit_email: "" # commit email required when the skill commits/pushes (e.g. noreply); empty = only printed for checking, not enforced
+
+audit:
+  via: auto # auto | omp | orca; only used when mode: two
+  mode: parent_plus_one # parent_plus_one (default: main thread + 1 secondary auditor) | two (two separate auditors)
+  secondary_cli: codex # secondary auditor CLI in parent_plus_one
+  secondary_model: "" # model id passed with -m; empty = the `model` key in Codex's config.toml
+  preflight: true # one short run before downloading input to learn early whether the model runs (costs a little quota)
+  backup_model: "" # backup secondary auditor from a different family than the parent when the main one is out of quota; empty = only ask to wait
+  codex_ignore_user_config: false # true = add --ignore-user-config: faster startup, drops the user's provider/profile
+  models: [] # exactly two selectors from different model families; only used when mode: two; empty = discover
+
+commands:
+  test: ""
+  typecheck: ""
+  lint: ""
+
+rubric:
+  correctness: 35
+  requirements: 25
+  quality: 15
+  tests: 15
+  scope: 10
+
+merge:
+  min_score: 8.0
+  method: "" # empty = ask or use a method the repo allows
+  require_ci: false # true = require scripts/ci_check.py exit 0; exit 1 (failed) and 4 (CI unreadable) always close the gate, even when false
+
+commit_convention_doc: "" # path to the convention doc in the repo, if any
+forbid_ai_attribution: true # applies to commits/comments the skill creates; not used to score other people's PRs
+issue_tracker: "" # linear | jira | github | none | empty = detect from links in the PR
+protected_paths: [] # prefixes that must not be edited; no default list

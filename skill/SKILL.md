@@ -159,7 +159,7 @@ Với mỗi finding còn sống:
 - Hồi quy so với base: dòng base mất khi giải conflict, hoặc hành vi base bị đổi ngoài yêu cầu.
 - Commit không liên quan lẫn trong PR.
 - Secret, file env bị commit.
-- Convention commit của repo (`commit_convention_doc` nếu config có, không thì tài liệu đóng góp), gồm cấm attribution AI nếu repo cấm hoặc `forbid_ai_attribution` là true.
+- Convention commit của repo (`commit_convention_doc` nếu config có, không thì tài liệu đóng góp). Attribution AI trong commit hay mô tả PR chỉ là finding khi rule của repo cấm rõ; `forbid_ai_attribution` chỉ áp cho commit và comment do skill tạo, không dùng để chấm PR của người khác.
 - Test có lệnh chạy được không. `review` không chạy lệnh đó.
 
 Tách "do PR gây ra" và "có từ trước". Chỉ trừ điểm phần do PR gây ra. Phần có từ trước ghi riêng, không trừ.

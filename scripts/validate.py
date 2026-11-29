@@ -112,6 +112,11 @@ check("not the position in pr" in r1, "prompt-r1.md: line numbers must come from
 check("no shell variables" in r1, "prompt-r1.md: logged commands must be rerunnable from the work directory")
 check("Requirements (source:" in r1, "prompt-r1.md: missing the shared requirements block")
 check("chưa đủ cơ sở đánh giá acceptance" in main, "SKILL.md: missing the provisional rule for missing requirements")
+check("hoặc `forbid_ai_attribution` là true" not in main and "chỉ áp cho commit và comment do skill tạo" in main,
+      "SKILL.md: forbid_ai_attribution governs the skill's own output, not findings on someone else's PR")
+executors = (SKILL / "executors.md").read_text(encoding="utf-8")
+check("tái hiện lời reject" in executors and "không có lệnh nào kiểm được → tin lời reject" in executors,
+      "executors.md: a reject must be reproduced before the parent overrules it")
 
 # Bundled scripts run from the skill directory, never relative to the repository under review.
 check("<skill_dir>/scripts/ci_check.py" in main, "SKILL.md: ci_check.py must be invoked as <skill_dir>/scripts/ci_check.py")

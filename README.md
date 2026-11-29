@@ -42,7 +42,7 @@ With the [GitHub CLI](https://cli.github.com/manual/gh_skill_install) (`gh skill
 gh skill install dakiquang/pr-orchestrator pr-orchestrator --agent claude-code --scope user
 ```
 
-Pin with `pr-orchestrator@v0.4.0`. To update, run `gh skill update pr-orchestrator`; it shows the change and asks before updating (`--all` updates without asking). A skill installed with `--pin` is skipped until you run `gh skill update --unpin`.
+Pin with `pr-orchestrator@v0.4.0` or `--pin v0.4.0`. To update, run `gh skill update pr-orchestrator`; it lists the skills that have updates and asks before updating (`--all` updates every installed skill without asking). A pinned install is skipped until you run `gh skill update pr-orchestrator --unpin`.
 
 Without Node or `gh`, download the latest release into the agent's skills folder. The old folder is replaced only after the download succeeds:
 

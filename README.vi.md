@@ -42,7 +42,7 @@ Dùng [GitHub CLI](https://cli.github.com/manual/gh_skill_install) (`gh skill` �
 gh skill install dakiquang/pr-orchestrator pr-orchestrator --agent claude-code --scope user
 ```
 
-Cố định bản bằng `pr-orchestrator@v0.4.0`. Để cập nhật, chạy `gh skill update pr-orchestrator`; lệnh hiện thay đổi và hỏi trước khi cập nhật (`--all` thì cập nhật luôn không hỏi). Skill cài bằng `--pin` sẽ bị bỏ qua cho tới khi chạy `gh skill update --unpin`.
+Cố định bản bằng `pr-orchestrator@v0.4.0` hoặc `--pin v0.4.0`. Để cập nhật, chạy `gh skill update pr-orchestrator`; lệnh liệt kê các skill có bản mới và hỏi trước khi cập nhật (`--all` cập nhật mọi skill đã cài mà không hỏi). Bản cài đã cố định sẽ bị bỏ qua cho tới khi chạy `gh skill update pr-orchestrator --unpin`.
 
 Máy không có Node hay `gh` thì tải bản release mới nhất vào thư mục skill của agent. Thư mục cũ chỉ bị thay sau khi tải xong:
 

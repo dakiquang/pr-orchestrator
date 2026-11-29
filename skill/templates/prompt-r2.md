@@ -12,6 +12,8 @@ For every finding, re-read the cited file and lines yourself, then give one verd
 
 If the cited line contains the claim and your own re-check reproduces it, but the logged command is miscopied (for example quoting or escapes differ), answer unverified with a reason that starts "method transcription:". Do not reject for that alone.
 
+Also check the stated likelihood and trigger. If the defect is real but the trigger is unrealistic or the likelihood is overstated, still accept, and start the reason with "likelihood:" followed by the level you found and why.
+
 Do not add new findings. Same rules as round 1: read-only, no network.
 
 Output only this YAML:

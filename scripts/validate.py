@@ -135,6 +135,10 @@ for phrase, why in [('"Output schema:" kèm nguyên khối YAML', "fresh follow-
                     ("với finding N… từ `$work/followup-<k>-<auditor>.yaml`", "fresh follow-ups need the source of N… findings")]:
     check(phrase in followup_text, f"templates/prompt-followup.md: {why}")
 check("`$work/followup-<k>-<auditor>.yaml`" in executors, "executors.md: say where every follow-up output is saved")
+check("likelihood: likely|possible|unlikely" in r1 and "trigger:" in r1, "prompt-r1.md: findings must state likelihood and a trigger path")
+check("`unlikely` tối đa là nit (không được là blocker hay important), trừ rủi ro bảo mật hoặc mất dữ liệu" in main
+      and "Parent hạ mức khi trigger không thực tế" in main, "SKILL.md: severity must account for likelihood")
+check("still accept, and start the reason with \"likelihood:\"" in r2, "prompt-r2.md: round 2 must accept an overstated likelihood with a likelihood: reason")
 
 # Bundled scripts run from the skill directory, never relative to the repository under review.
 check("<skill_dir>/scripts/ci_check.py" in main, "SKILL.md: ci_check.py must be invoked as <skill_dir>/scripts/ci_check.py")

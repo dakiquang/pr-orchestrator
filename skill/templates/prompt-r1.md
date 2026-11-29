@@ -15,7 +15,7 @@ Context from the parent (max ~10 lines, facts only, no suspected findings): <…
 
 Rules: read local files only. Do not modify files, checkout, fetch, stash, commit, push, comment, merge, or create branches or worktrees. No network calls (no gh, curl, git fetch). Read-only commands are allowed.
 
-Report real defects introduced by these PRs: correctness, security, contract mismatches between code and docs, regressions against the base, missing tests for risky paths. Mark something that existed before the PR with introduced_by_pr: false. Skip style nits unless they mislead.
+Report real defects introduced by these PRs: correctness, security, contract mismatches between code and docs, regressions against the base, missing tests for risky paths. Mark something that existed before the PR with introduced_by_pr: false. Skip style nits unless they mislead. Severity follows impact and likelihood: give each finding the realistic trigger that makes it happen and how likely that is in normal use. An unlikely defect is at most nit, unless it is a security or data-loss risk; then say why in impact.
 
 Method: each `cmd` is the exact command you ran, copied verbatim (same quoting and escapes); never paraphrase or retype it. Run commands from the work directory with relative paths and no shell variables, so the other auditor can rerun them as written. Each `line` is the line number in the head snapshot file (`nl -ba head<n>/<path>`), not the position in pr<n>.diff. In `coverage`, list every file you were assigned with `full` (read all changed hunks and enough context), `partial`, or `no`.
 
@@ -31,6 +31,8 @@ findings:
   - id: B1
     pr: <n>
     severity: blocker|important|nit
+    likelihood: likely|possible|unlikely
+    trigger: the realistic sequence of inputs or state that makes the defect happen
     introduced_by_pr: true|false|unknown
     file: path
     line: N

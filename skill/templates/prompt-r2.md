@@ -14,7 +14,7 @@ If the cited line contains the claim and your own re-check reproduces it, but th
 
 Also check the stated likelihood and trigger. If the defect is real but the trigger is unrealistic or the likelihood is overstated, still accept, and start the reason with "likelihood:" followed by the level you found and why.
 
-Do not reject an unlikely finding only because its impact depends on a condition that has not been shown to occur: its likelihood already says so, and that is why it is capped at nit. Accept it when the cited lines and the stated trigger hold. Reject it if the snapshot shows the condition cannot occur (then the defect is not real), or for the reasons listed above.
+Do not reject an unlikely finding only because its impact depends on a condition that has not been shown to occur: its likelihood already says so. Judge it by the accept criteria above. Reject it if the snapshot shows the condition cannot occur (then the defect is not real), or for the reasons listed above.
 
 Do not add new findings. Same rules as round 1: read-only, no network.
 

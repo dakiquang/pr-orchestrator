@@ -123,10 +123,18 @@ check("không lấy theo lời agent tự khai" in executors and "không xác mi
       "executors.md: auditor model must come from session metadata; unreadable means cancel the pair")
 check("Commit mới do parent viết" in executors, "executors.md: fixes written by the parent need independent follow-up auditors")
 followup = SKILL / "templates" / "prompt-followup.md"
-check(followup.is_file() and "resolved: true|false" in followup.read_text(encoding="utf-8")
-      and "Findings under review:" in followup.read_text(encoding="utf-8"),
+followup_text = followup.read_text(encoding="utf-8") if followup.is_file() else ""
+check("resolved: true|false" in followup_text and "Findings under review:" in followup_text,
       "templates/prompt-followup.md: missing the follow-up review template or the context for fresh sessions")
 check("prompt-followup.md" in executors, "executors.md: follow-up review must use templates/prompt-followup.md")
+for phrase, why in [("file phiên của agent", "the omp model comes from the agent session file"),
+                    ("Bỏ qua bản ghi có `purpose: auto-thinking`", "auto-thinking records are not the audit model"),
+                    ("Có hơn một model làm audit trong file → coi như không biết model id", "several audit models mean unknown")]:
+    check(phrase in executors, f"executors.md: {why}")
+for phrase, why in [('"Output schema:" kèm nguyên khối YAML', "fresh follow-ups need the round-1 output schema"),
+                    ("với finding N… từ `$work/followup-<k>-<auditor>.yaml`", "fresh follow-ups need the source of N… findings")]:
+    check(phrase in followup_text, f"templates/prompt-followup.md: {why}")
+check("`$work/followup-<k>-<auditor>.yaml`" in executors, "executors.md: say where every follow-up output is saved")
 
 # Bundled scripts run from the skill directory, never relative to the repository under review.
 check("<skill_dir>/scripts/ci_check.py" in main, "SKILL.md: ci_check.py must be invoked as <skill_dir>/scripts/ci_check.py")

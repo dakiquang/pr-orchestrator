@@ -76,7 +76,7 @@ Ví dụ neo (review thật, cùng rubric mặc định):
 
 `fix` / `full`: kiểm chứng → sửa nhỏ nhất → test phần vừa sửa → parent đọc lại diff sửa → chấm lại một lần.
 
-PR dưới của chồng PR: bản sửa phải được đưa lên PR phía trên theo SKILL.md mục 7 trước khi chấm lại hay merge PR trên; PR trên vẫn chứa lỗi cũ thì finding đó vẫn còn ở PR trên.
+PR dưới của chồng PR: bản sửa phải được đưa lên PR phía trên theo write-modes.md mục 7 trước khi chấm lại hay merge PR trên; PR trên vẫn chứa lỗi cũ thì finding đó vẫn còn ở PR trên.
 
 Không vòng thứ ba. Vẫn kẹt cổng → dừng, đưa finding còn lại, hỏi. Không nới test, không tắt hook, không xoá assertion cho xanh.
 
@@ -94,4 +94,4 @@ Không yếu CI, không đổi config check để né lỗi.
 
 ## Sync
 
-Bắt buộc `--target`. Không có → hỏi một lần, không chọn nhánh. Conflict → dừng. Không force-push. Các bước ở SKILL.md mục 8.
+Bắt buộc `--target`. Không có → hỏi một lần, không chọn nhánh. Conflict → dừng. Không force-push. Các bước ở write-modes.md mục 8.

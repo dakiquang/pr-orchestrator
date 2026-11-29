@@ -2,6 +2,7 @@
 
 [![validate](https://github.com/dakiquang/pr-orchestrator/actions/workflows/validate.yml/badge.svg)](https://github.com/dakiquang/pr-orchestrator/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![skills.sh](https://skills.sh/b/dakiquang/pr-orchestrator)](https://skills.sh/dakiquang/pr-orchestrator)
 
 [English](README.md) · **Tiếng Việt**
 

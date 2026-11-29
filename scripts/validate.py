@@ -127,6 +127,9 @@ check(followup.is_file() and "resolved: true|false" in followup.read_text(encodi
       and "Findings under review:" in followup.read_text(encoding="utf-8"),
       "templates/prompt-followup.md: missing the follow-up review template or the context for fresh sessions")
 check("prompt-followup.md" in executors, "executors.md: follow-up review must use templates/prompt-followup.md")
+check("auto-thinking" in executors, "executors.md: say how to read an omp auditor's real model from its session file")
+check("Output schema:" in followup.read_text(encoding="utf-8") and "N…" in followup.read_text(encoding="utf-8").split("Findings under review:")[1][:400],
+      "templates/prompt-followup.md: fresh sessions need the round-1 output schema and a source for N… findings")
 
 # Bundled scripts run from the skill directory, never relative to the repository under review.
 check("<skill_dir>/scripts/ci_check.py" in main, "SKILL.md: ci_check.py must be invoked as <skill_dir>/scripts/ci_check.py")

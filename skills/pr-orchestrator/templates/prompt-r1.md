@@ -1,16 +1,16 @@
-# Prompt vòng 1 (auditor)
+# Round-1 prompt (auditor)
 
-Parent điền các chỗ `<…>` rồi ghi ra `$work/prompt-r1.md`. Mọi đường dẫn tương đối với `$work`, cũng là cwd của auditor (`-C "$work"`). Không chép lại hợp đồng này ở nơi khác.
+The parent fills the `<…>` slots, then writes it to `$work/prompt-r1.md`. Every path is relative to `$work`, which is also the auditor's cwd (`-C "$work"`). Do not copy this contract anywhere else.
 
 ```text
 You are a read-only code auditor for <slug>. Audit the pull requests below.
 
-<lặp mỗi PR một dòng>
-- PR #<n> "<title>", base <baseRefName>, head <headRefOid>. Diff: pr<n>.diff. Metadata: pr<n>.json. Snapshot at head: head<n>/. <PR nối nhau: "Its base is the head of PR #<m>.">
+<one line per PR>
+- PR #<n> "<title>", base <baseRefName>, head <headRefOid>. Diff: pr<n>.diff. Metadata: pr<n>.json. Snapshot at head: head<n>/. <Chained PRs: "Its base is the head of PR #<m>.">
 
-Repository rules read by the parent: <path trong snapshot, hoặc "none">.
-Files assigned to you: <PR đơn chia nhóm file: danh sách path của nhóm này; không chia: "every file in each diff">.
-Requirements (source: <issue | acceptance in PR body | PR description only | none usable>): <danh sách yêu cầu đánh số do parent lập ở mục 2; none usable → "none usable: do not score requirements, report them as not assessable">.
+Repository rules read by the parent: <path in the snapshot, or "none">.
+Files assigned to you: <single PR split by file groups: path list of this group; not split: "every file in each diff">.
+Requirements (source: <issue | acceptance in PR body | PR description only | none usable>): <numbered requirement list the parent built in section 2; none usable → "none usable: do not score requirements, report them as not assessable">.
 Context from the parent (max ~10 lines, facts only, no suspected findings): <…>
 
 Rules: read local files only. Do not modify files, checkout, fetch, stash, commit, push, comment, merge, or create branches or worktrees. No network calls (no gh, curl, git fetch). Read-only commands are allowed.
@@ -47,4 +47,4 @@ rejected_hypotheses:
     why_rejected: ...
 ```
 
-Parent ghi log của mình theo cùng YAML vào `$work/a-r1.yaml`, id `A1…`, trước khi đọc log của auditor phụ. `cmd` của parent chép từ đúng tool call đã chạy, không gõ lại; parent chạy các lệnh đọc đó với cwd là `$work`, đường dẫn tương đối và không có biến shell. `line` lấy từ file trong `head<n>/`, không lấy số dòng của `pr<n>.diff`.
+The parent writes its own log in the same YAML to `$work/a-r1.yaml`, ids `A1…`, before reading the secondary auditor's log. The parent's `cmd` is copied from the exact tool call that ran, not retyped; the parent runs those read commands with cwd `$work`, relative paths and no shell variables. `line` comes from the file in `head<n>/`, not from the line numbers of `pr<n>.diff`.

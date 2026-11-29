@@ -145,6 +145,11 @@ check("Do not reject an unlikely finding only because its impact depends on a co
       "prompt-r2.md: an unlikely finding with a conditional impact is judged by the normal accept criteria")
 check("impact phụ thuộc điều kiện chưa chứng minh" in executors,
       "executors.md: the parent must not trust a reject based only on an unproven condition")
+comment_tpl = (SKILL / "templates" / "pr-comment.md").read_text(encoding="utf-8")
+check("Mẫu repo tự cảnh báo" in main and "mẫu repo tự cảnh báo" in executors,
+      "SKILL.md/executors.md: the parent must check diff code against warnings the repository writes in its own comments")
+check("**Giới hạn:**" in comment_tpl and "một lượt audit không vét hết" in comment_tpl,
+      "pr-comment.md: the report must say one audit pass is not exhaustive")
 
 # Bundled scripts run from the skill directory, never relative to the repository under review.
 check("<skill_dir>/scripts/ci_check.py" in main, "SKILL.md: ci_check.py must be invoked as <skill_dir>/scripts/ci_check.py")

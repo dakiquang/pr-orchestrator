@@ -206,7 +206,7 @@ Finding parent tự thấy, không có trong hai log: được thêm nếu cùng
 
 ## Việc parent không giao hết
 
-Dù hai auditor im: secret, commit lạ, convention commit, mất code base khi giải conflict, cùng mẫu ngoài diff, CI từ `scripts/ci_check.py`. Các mục này vẫn là việc của parent ở SKILL.md mục 4.
+Dù hai auditor im: secret, commit lạ, convention commit, mất code base khi giải conflict, cùng mẫu ngoài diff, mẫu repo tự cảnh báo trong comment, CI từ `scripts/ci_check.py`. Các mục này vẫn là việc của parent ở SKILL.md mục 4.
 
 ## Fallback thiếu công cụ
 

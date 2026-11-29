@@ -34,6 +34,7 @@ Finding loại bỏ thì một dòng lý do, không giải thích dài.
 - **Rule / issue:** <path rule đã áp, id issue, hoặc "không lấy được issue — chấm theo mô tả PR">
 - **Nguồn yêu cầu:** <issue | acceptance trong mô tả PR | chỉ mô tả PR | không có — báo cáo tạm thời>
 - **CI:** <status và exit của scripts/ci_check.py trên SHA đã review, kèm lý do nếu không success. Không ghi là test local nếu chưa chạy>
+- **Giới hạn:** một lượt audit không vét hết; lượt khác trên cùng head có thể tìm thêm finding. <đường đi chưa được CI hay test chạy tới, nếu có>
 
 ### Cổng merge
 - Blocker: <số, file:line, hoặc không>

@@ -139,6 +139,12 @@ check("likelihood: likely|possible|unlikely" in r1 and "trigger:" in r1, "prompt
 check("`unlikely` tối đa là nit (không được là blocker hay important), trừ rủi ro bảo mật hoặc mất dữ liệu" in main
       and "Parent hạ mức khi trigger không thực tế" in main, "SKILL.md: severity must account for likelihood")
 check("still accept, and start the reason with \"likelihood:\"" in r2, "prompt-r2.md: round 2 must accept an overstated likelihood with a likelihood: reason")
+check("Do not reject an unlikely finding only because its impact depends on a condition" in r2
+      and "Judge it by the accept criteria above" in r2
+      and "Reject it if the snapshot shows the condition cannot occur" in r2,
+      "prompt-r2.md: an unlikely finding with a conditional impact is judged by the normal accept criteria")
+check("impact phụ thuộc điều kiện chưa chứng minh" in executors,
+      "executors.md: the parent must not trust a reject based only on an unproven condition")
 
 # Bundled scripts run from the skill directory, never relative to the repository under review.
 check("<skill_dir>/scripts/ci_check.py" in main, "SKILL.md: ci_check.py must be invoked as <skill_dir>/scripts/ci_check.py")

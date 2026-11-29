@@ -59,6 +59,8 @@ A PR with no mode runs `review`.
 
 Hard caps and merge gates are in [gates.md](skill/gates.md). A repository can override all of this with `.pr-orchestrator.yml`; see [config.example.yml](skill/config.example.yml).
 
+The weights are a policy choice, not an industry standard: public sources (Google engineering practices, ISO/IEC 25010, PR-Agent, Qodo, CodeRabbit, SonarQube, review benchmarks) agree on what to check but publish no common split, while they do agree that serious defects must not be averaged away, which the caps handle. One set applies to every PR, including docs-only and tests-only PRs. Each review records where the requirements came from; with no usable requirements the score is marked provisional instead of guessing that category.
+
 ## Install
 
 Copy `skill/` into your agent's skills folder as `pr-orchestrator`:

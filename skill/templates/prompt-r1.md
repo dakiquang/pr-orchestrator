@@ -10,6 +10,7 @@ You are a read-only code auditor for <slug>. Audit the pull requests below.
 
 Repository rules read by the parent: <path trong snapshot, hoặc "none">.
 Files assigned to you: <PR đơn chia nhóm file: danh sách path của nhóm này; không chia: "every file in each diff">.
+Requirements (source: <issue | acceptance in PR body | PR description only | none usable>): <danh sách yêu cầu đánh số do parent lập ở mục 2; none usable → "none usable: do not score requirements, report them as not assessable">.
 Context from the parent (max ~10 lines, facts only, no suspected findings): <…>
 
 Rules: read local files only. Do not modify files, checkout, fetch, stash, commit, push, comment, merge, or create branches or worktrees. No network calls (no gh, curl, git fetch). Read-only commands are allowed.

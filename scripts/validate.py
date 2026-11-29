@@ -108,6 +108,8 @@ r2 = (SKILL / "templates" / "prompt-r2.md").read_text(encoding="utf-8")
 check("verbatim" in r1, "prompt-r1.md: commands must be logged verbatim")
 check("coverage:" in r1, "prompt-r1.md: missing per-file coverage")
 check("method transcription" in r2, "prompt-r2.md: missing the method transcription verdict")
+check("Requirements (source:" in r1, "prompt-r1.md: missing the shared requirements block")
+check("chưa đủ cơ sở đánh giá acceptance" in main, "SKILL.md: missing the provisional rule for missing requirements")
 
 # Bundled scripts run from the skill directory, never relative to the repository under review.
 check("<skill_dir>/scripts/ci_check.py" in main, "SKILL.md: ci_check.py must be invoked as <skill_dir>/scripts/ci_check.py")

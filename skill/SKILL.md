@@ -132,7 +132,11 @@ Tìm issue từ body PR, tên nhánh, message commit, link bot. Tracker: config 
 
 Lấy được: bảng yêu cầu ↔ diff (đạt / chưa / ngoài scope), mỗi dòng trỏ file hoặc "không có trong diff".
 
-Không lấy được (chưa auth, không quyền, không có link): nói rõ. Chấm theo mô tả PR. Không bịa acceptance criteria.
+Luôn ghi **nguồn yêu cầu**: `issue`, `acceptance trong mô tả PR`, hoặc `chỉ mô tả PR`. Nguồn không đổi trọng số của hạng Yêu cầu; nó cho người đọc biết hạng đó được chấm trên nền nào. Danh sách yêu cầu đánh số cùng nguồn được đưa vào dòng `Requirements` của prompt vòng 1, để hai auditor chấm trên cùng một nền thay vì mỗi bên tự hiểu yêu cầu.
+
+Không lấy được issue (chưa auth, không quyền, không có link): nói rõ, chấm theo mô tả PR, nguồn `chỉ mô tả PR`. Không bịa acceptance criteria.
+
+Không có yêu cầu nào dùng được (không issue, và mô tả PR không nói PR phải làm gì): báo cáo là **tạm thời**. Hạng Yêu cầu ghi "chưa đủ cơ sở đánh giá acceptance", không chấm 0 hay 10. Điểm tổng tạm thời tính trên bốn hạng còn lại, chia lại theo tỉ lệ trọng số của chúng, và ghi công khai cách tính cạnh điểm. Cổng merge không đổi vì quy tắc này. Khi có yêu cầu, chấm lại hạng Yêu cầu và bỏ nhãn tạm thời.
 
 ## 3. Review và audit chéo
 
@@ -187,6 +191,22 @@ Rubric mặc định, mỗi hạng 0–10, rồi nhân trọng số:
 | Phạm vi và bảo trì | 10% |
 
 Repo có rubric riêng thì dùng rubric đó; không có thì config `rubric` (nếu có) thay trọng số mặc định. Làm tròn 0.5 sau khi cộng. Trần điểm trong [gates.md](gates.md) áp sau khi làm tròn; trần thắng nếu làm tròn vượt trần. Đối chiếu điểm với khung điểm trong [gates.md](gates.md).
+
+Trọng số là chính sách của skill, không phải chuẩn ngành. Các nguồn công khai đã đối chiếu (Google engineering practices, ISO/IEC 25010, PR-Agent, Qodo, CodeRabbit, SonarQube, các benchmark review) thống nhất về **nội dung cần xem** nhưng không công bố một tỷ lệ chung cho các hạng; điểm chung của chúng là gate không cho bù trừ lỗi nặng, như trần điểm trong [gates.md](gates.md). Vì vậy:
+
+- Một bộ trọng số cho mọi PR, kể cả PR chỉ đổi docs hoặc chỉ đổi test. Không có bộ theo loại PR.
+- Repo muốn tỷ lệ khác thì ghi đè qua `rubric` trong config.
+- Chỉ đổi bộ mặc định khi có PR thật bị chấm sai vì trọng số, không phải vì bỏ sót finding, thiếu context hay chấm severity không đều.
+
+Mỗi finding có đúng một hạng chính, để không trừ hai lần:
+
+- Đúng đắn / bảo mật: lỗi hành vi, bảo mật, an toàn dữ liệu, hồi quy so với base, và performance vượt ngưỡng chấp nhận được (SLA, timeout).
+- Yêu cầu: đối chiếu từng yêu cầu với diff, theo nguồn đã ghi.
+- Chất lượng và kiến trúc: thiết kế cục bộ, readability, naming, độ phức tạp, performance chưa vi phạm ngưỡng.
+- Test và kiểm chứng: test có bắt được hồi quy không, kiểm chứng đã thật sự chạy chưa; với docs là link, lệnh và ví dụ chạy được.
+- Phạm vi và bảo trì: thay đổi ngoài yêu cầu, tài liệu bị tác động mà chưa cập nhật, chi phí đổi về sau.
+
+Mức độ (blocker / important / nit) là trục riêng, không phải một hạng.
 
 Không trừ hai lần cho cùng một finding.
 

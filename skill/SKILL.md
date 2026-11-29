@@ -192,19 +192,21 @@ Rubric mặc định, mỗi hạng 0–10, rồi nhân trọng số:
 
 Repo có rubric riêng thì dùng rubric đó; không có thì config `rubric` (nếu có) thay trọng số mặc định. Làm tròn 0.5 sau khi cộng. Trần điểm trong [gates.md](gates.md) áp sau khi làm tròn; trần thắng nếu làm tròn vượt trần. Đối chiếu điểm với khung điểm trong [gates.md](gates.md).
 
-Trọng số là chính sách của skill, không phải chuẩn ngành. Các nguồn công khai đã đối chiếu (Google engineering practices, ISO/IEC 25010, PR-Agent, Qodo, CodeRabbit, SonarQube, các benchmark review) thống nhất về **nội dung cần xem** nhưng không công bố một tỷ lệ chung cho các hạng; điểm chung của chúng là gate không cho bù trừ lỗi nặng, như trần điểm trong [gates.md](gates.md). Vì vậy:
+Cách chấm gộp hai phần: cách ngành quyết định merge, và rubric có trọng số của skill.
 
-- Một bộ trọng số cho mọi PR, kể cả PR chỉ đổi docs hoặc chỉ đổi test. Không có bộ theo loại PR.
-- Repo muốn tỷ lệ khác thì ghi đè qua `rubric` trong config.
-- Chỉ đổi bộ mặc định khi có PR thật bị chấm sai vì trọng số, không phải vì bỏ sót finding, thiếu context hay chấm severity không đều.
+- **Gate quyết định trước, như ngành làm** (GitHub branch protection, SonarQube quality gate, CodeRabbit approval limit): blocker, important do PR gây ra, CI failed hoặc không đọc được, test bắt buộc fail thì không merge, dù điểm cao. Chi tiết và trần điểm ở [gates.md](gates.md).
+- **Điểm có trọng số tóm tắt phần còn lại.** Các nguồn công khai đã đối chiếu (Google engineering practices, ISO/IEC 25010, PR-Agent, Qodo, CodeRabbit, SonarQube, các benchmark review) thống nhất về nội dung cần xem nhưng không công bố tỷ lệ chung, nên 35/25/15/15/10 là chính sách của skill. Điểm vẫn là một điều kiện của cổng (ngưỡng), nhưng không bù được gate.
+- Một bộ trọng số cho mọi PR, kể cả PR chỉ đổi docs hoặc chỉ đổi test. Repo muốn tỷ lệ khác thì ghi đè qua `rubric`. Chỉ đổi bộ mặc định khi có PR thật bị chấm sai vì trọng số, không phải vì bỏ sót finding, thiếu context hay chấm severity không đều.
 
-Mỗi finding có đúng một hạng chính, để không trừ hai lần:
+Nội dung cần xem theo danh sách của Google ("What to look for in a code review"), gắn vào hạng hiện có. Mỗi finding có đúng một hạng chính, để không trừ hai lần:
 
-- Đúng đắn / bảo mật: lỗi hành vi, bảo mật, an toàn dữ liệu, hồi quy so với base, và performance vượt ngưỡng chấp nhận được (SLA, timeout).
-- Yêu cầu: đối chiếu từng yêu cầu với diff, theo nguồn đã ghi.
-- Chất lượng và kiến trúc: thiết kế cục bộ, readability, naming, độ phức tạp, performance chưa vi phạm ngưỡng.
-- Test và kiểm chứng: test có bắt được hồi quy không, kiểm chứng đã thật sự chạy chưa; với docs là link, lệnh và ví dụ chạy được.
-- Phạm vi và bảo trì: thay đổi ngoài yêu cầu, tài liệu bị tác động mà chưa cập nhật, chi phí đổi về sau.
+| Hạng | Google: nội dung cần xem | Thêm của skill |
+|---|---|---|
+| Đúng đắn / bảo mật | Functionality: hành vi đúng ý tác giả và có lợi cho người dùng, edge case, concurrency | Bảo mật, an toàn dữ liệu, hồi quy so với base, performance vượt ngưỡng chấp nhận được |
+| Yêu cầu | Ý định của thay đổi | Đối chiếu từng yêu cầu với diff, theo nguồn đã ghi |
+| Chất lượng và kiến trúc | Design, complexity, naming, comments, style | Performance chưa vi phạm ngưỡng |
+| Test và kiểm chứng | Tests: có, đúng, hữu ích, sẽ fail khi code hỏng | Kiểm chứng đã thật sự chạy; với docs là link, lệnh, ví dụ chạy được |
+| Phạm vi và bảo trì | Documentation đi kèm thay đổi; không over-engineer; consistency | Thay đổi ngoài yêu cầu, chi phí đổi về sau |
 
 Mức độ (blocker / important / nit) là trục riêng, không phải một hạng.
 

@@ -6,6 +6,7 @@ Dùng khi head của PR có commit mới sau lần review (thường là commit 
 Follow-up audit, read-only, same rules as round 1 (local files only, no writes, no network, cwd = work directory, relative paths, line numbers from the snapshot).
 The author changed the PR after review in <sha list> (diff: fix-<sha>.diff; new snapshot: head<n>b/). <Other changes on the branch, e.g. "It also merged main; that part is PR #<m>, already reviewed.">
 Findings the author says are fixed: <ids>. Findings rejected in round 2 and left unchanged: <ids or "none">.
+<Phiên mới (không có ngữ cảnh vòng 1): thêm "Round-1 rules:" kèm nguyên phần Rules và Method của prompt-r1.md đã gửi; "Original diff: pr<n>.diff, snapshot head<n>/"; và "Findings under review:" kèm nguyên entry YAML của từng id ở trên (claim, file, line, impact, verified_by) chép từ a-r1.yaml / b-r1.yaml. Cùng phiên: bỏ dòng này.>
 For each fixed finding, check whether the change resolves it. Then look for new defects introduced by the new commits only.
 
 Output only this YAML:

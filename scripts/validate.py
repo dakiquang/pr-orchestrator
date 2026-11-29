@@ -123,8 +123,9 @@ check("không lấy theo lời agent tự khai" in executors and "không xác mi
       "executors.md: auditor model must come from session metadata; unreadable means cancel the pair")
 check("Commit mới do parent viết" in executors, "executors.md: fixes written by the parent need independent follow-up auditors")
 followup = SKILL / "templates" / "prompt-followup.md"
-check(followup.is_file() and "resolved: true|false" in followup.read_text(encoding="utf-8"),
-      "templates/prompt-followup.md: missing the follow-up review template")
+check(followup.is_file() and "resolved: true|false" in followup.read_text(encoding="utf-8")
+      and "Findings under review:" in followup.read_text(encoding="utf-8"),
+      "templates/prompt-followup.md: missing the follow-up review template or the context for fresh sessions")
 check("prompt-followup.md" in executors, "executors.md: follow-up review must use templates/prompt-followup.md")
 
 # Bundled scripts run from the skill directory, never relative to the repository under review.

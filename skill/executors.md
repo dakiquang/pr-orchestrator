@@ -190,7 +190,7 @@ Prompt và YAML phán quyết: [templates/prompt-r2.md](templates/prompt-r2.md).
 Vào điểm chỉ khi:
 
 1. Parent đọc lại `file:line` trên revision head của PR, hoặc chạy lại lệnh đọc đã trích và output khớp claim.
-2. Auditor kia không `reject` vì lý do parent xác nhận. Nếu kia `reject` mà parent vẫn thấy evidence: tái hiện lời reject bằng một lệnh đọc hoặc chạy nhỏ (vd. auditor nói "`step` vẫn in lệnh lỗi", parent chạy `step` với cùng redirect `2>/dev/null` và thấy không in gì), ghi lệnh, output và vì sao lời reject sai, rồi mới giữ. Không tái hiện được thì tin lời reject.
+2. Auditor kia không `reject` vì lý do parent xác nhận. Nếu kia `reject` mà parent vẫn thấy evidence: tái hiện lời reject, tức chạy một lệnh đọc hoặc lệnh nhỏ kiểm đúng điều lời reject khẳng định. Output trái lời reject (vd. auditor nói "`step` vẫn in lệnh lỗi", parent chạy `step` với cùng redirect `2>/dev/null` và không thấy gì in ra) → ghi lệnh, output và vì sao lời reject sai, rồi giữ finding. Output khớp lời reject, hoặc không có lệnh nào kiểm được → tin lời reject.
 3. `introduced_by_pr` là true, đã đối chiếu base.
 4. Coverage: hợp coverage của hai auditor. File code trong diff mà cả hai đều `no` → ghi "chưa kiểm" trong báo cáo và áp trần coverage trong [gates.md](gates.md). Đọc nó thì parent tự đọc và ghi nguồn `parent`, trừ khi parent là tác giả.
 

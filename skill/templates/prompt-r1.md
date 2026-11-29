@@ -16,7 +16,7 @@ Rules: read local files only. Do not modify files, checkout, fetch, stash, commi
 
 Report real defects introduced by these PRs: correctness, security, contract mismatches between code and docs, regressions against the base, missing tests for risky paths. Mark something that existed before the PR with introduced_by_pr: false. Skip style nits unless they mislead.
 
-Method: each `cmd` is the exact command you ran, copied verbatim (same quoting and escapes); never paraphrase or retype it. In `coverage`, list every file you were assigned with `full` (read all changed hunks and enough context), `partial`, or `no`.
+Method: each `cmd` is the exact command you ran, copied verbatim (same quoting and escapes); never paraphrase or retype it. Run commands from the work directory with relative paths and no shell variables, so the other auditor can rerun them as written. Each `line` is the line number in the head snapshot file (`nl -ba head<n>/<path>`), not the position in pr<n>.diff. In `coverage`, list every file you were assigned with `full` (read all changed hunks and enough context), `partial`, or `no`.
 
 Output only this YAML:
 auditor:
@@ -44,4 +44,4 @@ rejected_hypotheses:
     why_rejected: ...
 ```
 
-Parent ghi log của mình theo cùng YAML vào `$work/a-r1.yaml`, id `A1…`, trước khi đọc log của auditor phụ. `cmd` của parent chép từ đúng tool call đã chạy, không gõ lại.
+Parent ghi log của mình theo cùng YAML vào `$work/a-r1.yaml`, id `A1…`, trước khi đọc log của auditor phụ. `cmd` của parent chép từ đúng tool call đã chạy, không gõ lại; parent chạy các lệnh đọc đó với cwd là `$work`, đường dẫn tương đối và không có biến shell. `line` lấy từ file trong `head<n>/`, không lấy số dòng của `pr<n>.diff`.

@@ -8,8 +8,9 @@ rollup, so the rollup alone can look green.
 Only the newest run of each workflow and the newest check of each name count: a run replaced on the same head (for
 example cancelled by a newer run) does not decide CI.
 
-Prints one JSON object and exits 0 success, 1 failed, 2 pending (including no checks), 3 head moved (`head_moved`) or
-PR not open (`not_open`), 4 tool error. Never writes to GitHub and never retries.
+Prints one JSON object and exits 0 success, 1 failed, 2 not decided yet (`pending`: checks still running;
+`awaiting_approval`: a workflow waits for a maintainer to approve it; `no_checks`: nothing reported for this head),
+3 head moved (`head_moved`) or PR not open (`not_open`), 4 tool error. Never writes to GitHub and never retries.
 """
 
 import argparse
@@ -21,7 +22,9 @@ import sys
 
 OK = {"SUCCESS", "SKIPPED", "NEUTRAL"}
 WAITING = {"PENDING", "EXPECTED", "QUEUED", "IN_PROGRESS", "WAITING", "REQUESTED"}
-EXIT = {"success": 0, "failed": 1, "pending": 2, "head_moved": 3, "not_open": 3, "tool_error": 4}
+APPROVAL = {"ACTION_REQUIRED"}  # e.g. a fork's workflow waiting for a maintainer to approve the run
+EXIT = {"success": 0, "failed": 1, "pending": 2, "awaiting_approval": 2, "no_checks": 2,
+        "head_moved": 3, "not_open": 3, "tool_error": 4}
 TIMEOUT = 60
 
 
@@ -91,12 +94,18 @@ def api_items(entries, source):
 def decide(items):
     for item in items:
         item["result"] = item["result"].upper() or "PENDING"
-    failed = [item for item in items if item["result"] not in OK and item["result"] not in WAITING]
+    failed = [item for item in items if item["result"] not in OK | WAITING | APPROVAL]
     if failed:
         return "failed", [f"{item['source']} {item['name']}: {item['result']}" for item in failed]
+    approval = [item for item in items if item["result"] in APPROVAL]
+    if approval:
+        return "awaiting_approval", [f"{item['source']} {item['name']}: waiting for a maintainer to approve the run"
+                                     for item in approval]
     waiting = [item for item in items if item["result"] in WAITING]
     if waiting:
         return "pending", [f"{item['source']} {item['name']}: {item['result']}" for item in waiting]
+    if not items:
+        return "no_checks", ["the repository reported no checks or workflow runs for this head"]
     if not any(item["result"] == "SUCCESS" for item in items):
         return "pending", ["no successful check reported for this head"]
     return "success", []

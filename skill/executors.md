@@ -161,7 +161,7 @@ Hai lần gọi, hai đích khác nhau, prompt trên stdin, timeout đủ dài, 
 
 Cùng input cho mọi auditor, theo [templates/prompt-r1.md](templates/prompt-r1.md): mỗi PR `pr<n>.diff`, `pr<n>.json` (body, commit kèm message), snapshot `head<n>/` (và `base<n>/` nếu có), rule repo đã đọc, config nếu có. Auditor đọc file local, không gọi mạng. Mẫu giữ nguyên lệnh cấm và YAML output; không viết lại tay.
 
-`cmd` trong log là lệnh đã chạy, chép nguyên văn; một lệnh chép sai làm vòng 2 không kiểm lại được. `coverage` liệt kê mọi file được giao với `full`, `partial` hoặc `no`.
+`cmd` trong log là lệnh đã chạy, chép nguyên văn; một lệnh chép sai làm vòng 2 không kiểm lại được. Lệnh chạy từ `$work` với đường dẫn tương đối, không có biến shell của phiên (một `"$W/…"` đúng nguyên văn vẫn không chạy lại được ở phía auditor kia). `line` là số dòng trong file của snapshot `head<n>/`, không phải vị trí trong `pr<n>.diff`. `coverage` liệt kê mọi file được giao với `full`, `partial` hoặc `no`.
 
 Một PR đơn vượt ~2.000 dòng diff: coverage bắt buộc. Được chia auditor phụ theo nhóm file (nhiều lần `codex exec`, cùng prompt, mỗi lần một danh sách ở "Files assigned to you"); ghi nhóm vào log. Vòng 2 resume đúng phiên của nhóm chứa file được trích.
 

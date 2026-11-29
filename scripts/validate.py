@@ -101,9 +101,9 @@ for line in lines:
     indent, key = match[1], match[2]
     if not indent:
         parent = key
-        check(re.search(rf"`{key}[`.]", skill_text), f"config: `{key}` not documented in skill/*.md")
+        check(re.search(rf"`{key}[`.]", skill_text), f"config: `{key}` not documented in {SKILL.relative_to(ROOT)}/*.md")
     elif parent in ("audit", "merge"):
-        check(re.search(rf"`{parent}\.{key}[`: ]", skill_text), f"config: `{parent}.{key}` not documented in skill/*.md")
+        check(re.search(rf"`{parent}\.{key}[`: ]", skill_text), f"config: `{parent}.{key}` not documented in {SKILL.relative_to(ROOT)}/*.md")
 
 # Audit method contract: commands logged verbatim, per-file coverage, and no reject for a miscopied command alone.
 r1 = (SKILL / "templates" / "prompt-r1.md").read_text(encoding="utf-8")
@@ -115,7 +115,7 @@ check("not the position in pr" in r1, "prompt-r1.md: line numbers must come from
 check("no shell variables" in r1, "prompt-r1.md: logged commands must be rerunnable from the work directory")
 check("Requirements (source:" in r1, "prompt-r1.md: missing the shared requirements block")
 check("not enough basis to assess acceptance" in main, "SKILL.md: missing the provisional rule for missing requirements")
-check("applies only to commits and comments the skill creates" in main,
+check("applies only to commits and comments the skill creates" in main and "or `forbid_ai_attribution` is true" not in main,
       "SKILL.md: forbid_ai_attribution governs the skill's own output, not findings on someone else's PR")
 executors = (SKILL / "executors.md").read_text(encoding="utf-8")
 check("reproduce the reject" in executors and "no command can check it → trust the reject" in executors,
@@ -181,9 +181,14 @@ for path in SKILL.rglob("*"):
 # Standard layout: skills/<name>/SKILL.md with the folder named after `name` (npx skills, gh skill).
 check(front and f"name: {SKILL.name}" in front[1], "SKILL.md: `name` must match its folder name")
 
-# The two READMEs carry the same sections in the same order.
-headings = lambda p: re.findall(r"^#{2,3} ", p.read_text(encoding="utf-8"), re.M)
-check(len(headings(README)) == len(headings(README_VI)), "README.md and README.vi.md must have the same sections")
+# The two READMEs carry the same sections, at the same levels, in the same order.
+SECTIONS = [("### ☕ Found it useful? Buy me a coffee", "### ☕ Thấy có ích? Mời mình một ly cà phê"),
+            ("## Install", "## Cài đặt"), ("## Language", "## Ngôn ngữ"), ("## Why", "## Vì sao"),
+            ("## Modes", "## Mode"), ("## Guardrails", "## Giới hạn an toàn"), ("## Scoring", "## Chấm điểm"),
+            ("## Validate", "## Kiểm tra")]
+headings = lambda p: re.findall(r"^#{2,3} .*$", p.read_text(encoding="utf-8"), re.M)
+check(headings(README) == [en for en, _ in SECTIONS], "README.md: sections differ from the list in validate.py")
+check(headings(README_VI) == [vi for _, vi in SECTIONS], "README.vi.md: sections must mirror README.md (see validate.py)")
 for path in (README, README_VI):
     text = path.read_text(encoding="utf-8")
     check("npx skills add dakiquang/pr-orchestrator" in text and "gh skill install dakiquang/pr-orchestrator" in text,

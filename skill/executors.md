@@ -135,7 +135,7 @@ Trên omp, `agent://<id>/model` có thể không đọc được. Model thật n
 
 Vòng 2, sau khi cả hai đã trả lời: spawn lại đúng hai model. A nhận log của B. B nhận log của A. Không đưa điểm parent đã nghĩ.
 
-Head có commit mới sau review (mọi mode): review lại phần mới theo [templates/prompt-followup.md](templates/prompt-followup.md), không viết prompt tay. Commit mới do parent viết (vd. `fix`): parent thành tác giả của phần đó, nên phần mới đi theo "Parent là tác giả": mode hai, hai auditor không phải phiên parent (resume được hai phiên auditor mode hai đã có; mode mặc định thì spawn hai phiên mới, vì parent từng là auditor A). Commit mới do người khác viết: gửi cho đúng các phiên auditor đã review; mode mặc định thì parent, với vai auditor A, ghi verdict của mình vào `$work/a-followup.yaml` trước khi đọc của B.
+Head có commit mới sau review (mọi mode): review lại phần mới theo [templates/prompt-followup.md](templates/prompt-followup.md), không viết prompt tay. Commit mới do parent viết (vd. `fix`): parent thành tác giả của phần đó, nên phần mới đi theo "Parent là tác giả": mode hai, hai auditor không phải phiên parent (resume được hai phiên auditor mode hai đã có; mode mặc định thì spawn hai phiên mới, vì parent từng là auditor A). Commit mới do người khác viết: gửi cho đúng các phiên auditor đã review; mode mặc định thì parent, với vai auditor A, ghi verdict của mình trước khi đọc của B. Mọi output follow-up (của parent và của từng auditor) lưu ở `$work/followup-<k>-<auditor>.yaml`, với `<k>` là số thứ tự lượt follow-up (1, 2, …) và `<auditor>` là `a` hoặc `b` như ở vòng 1; lượt sau lấy entry finding `N…` từ đó.
 
 ## Orca
 

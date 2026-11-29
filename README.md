@@ -44,7 +44,7 @@ gh skill install dakiquang/pr-orchestrator pr-orchestrator --agent claude-code -
 
 Pin with `pr-orchestrator@v0.4.0` or `--pin v0.4.0`. To update, run `gh skill update pr-orchestrator`; it lists the skills that have updates and asks before updating (`--all` updates every installed skill without asking). A pinned install is skipped until you run `gh skill update pr-orchestrator --unpin`.
 
-Update an install with the tool that made it. `gh skill update` skips a copy installed by `npx skills` (it reports that the skill has no GitHub metadata), and `npx skills update` only knows the installs recorded in its own lock file. Tarball and symlink installs are tracked by neither.
+Update an install with the tool that made it. An install made by `npx skills` has no GitHub metadata: `gh skill update` skips it with `--all` or when run non-interactively, and run interactively it asks for the source repository and reinstalls the skill as a `gh` install, so keep using `npx skills update` for it. `npx skills update` only knows the installs recorded in its own lock file. The release-download block and the clone symlink below are tracked by neither tool.
 
 Without Node or `gh`, download the latest release into the agent's skills folder. The old folder is replaced only after the download succeeds:
 

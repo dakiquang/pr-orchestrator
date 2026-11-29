@@ -54,7 +54,14 @@ fi
 
 Các lệnh trên áp dụng từ v0.4.0; các bản trước để skill ở `skill/` và viết hướng dẫn bằng tiếng Việt.
 
-Muốn sửa chính skill thì symlink tới một bản clone (`rm -rf ~/.claude/skills/pr-orchestrator && ln -s "$PWD/pr-orchestrator/skills/pr-orchestrator" ~/.claude/skills/pr-orchestrator`; phải xóa bản cài cũ trước, nếu không `ln -s` sẽ tạo link nằm bên trong thư mục cũ). Khi đó agent chạy theo nhánh đang checkout trong bản clone, kể cả thay đổi chưa merge.
+Muốn sửa chính skill thì symlink tới một bản clone. Chạy lệnh dưới từ thư mục chứa bản clone; bản cài cũ chỉ bị thay khi tìm thấy bản clone:
+
+```bash
+src="$PWD/pr-orchestrator/skills/pr-orchestrator"
+if [ -f "$src/SKILL.md" ]; then rm -rf ~/.claude/skills/pr-orchestrator && ln -s "$src" ~/.claude/skills/pr-orchestrator; else echo "no clone at $src"; fi
+```
+
+Khi đó agent chạy theo nhánh đang checkout trong bản clone, kể cả thay đổi chưa merge.
 
 Sau đó nhờ agent review một PR, ví dụ `/pr-orchestrator review <URL của PR>`.
 

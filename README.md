@@ -54,7 +54,14 @@ fi
 
 These commands work from v0.4.0; earlier releases kept the skill in `skill/` and their instructions are in Vietnamese.
 
-To work on the skill itself, symlink a clone instead (`rm -rf ~/.claude/skills/pr-orchestrator && ln -s "$PWD/pr-orchestrator/skills/pr-orchestrator" ~/.claude/skills/pr-orchestrator`; remove any earlier install first, or `ln -s` creates the link inside it). The agent then runs whatever branch the clone has checked out, including unmerged changes.
+To work on the skill itself, symlink a clone instead. Run this from the folder that contains the clone; it replaces an earlier install only when the clone is found:
+
+```bash
+src="$PWD/pr-orchestrator/skills/pr-orchestrator"
+if [ -f "$src/SKILL.md" ]; then rm -rf ~/.claude/skills/pr-orchestrator && ln -s "$src" ~/.claude/skills/pr-orchestrator; else echo "no clone at $src"; fi
+```
+
+The agent then runs whatever branch the clone has checked out, including unmerged changes.
 
 Then ask your agent to review a PR, for example `/pr-orchestrator review <PR URL>`.
 

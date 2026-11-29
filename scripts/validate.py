@@ -146,8 +146,9 @@ check("Do not reject an unlikely finding only because its impact depends on a co
 check("impact phụ thuộc điều kiện chưa chứng minh" in executors,
       "executors.md: the parent must not trust a reject based only on an unproven condition")
 comment_tpl = (SKILL / "templates" / "pr-comment.md").read_text(encoding="utf-8")
-check("Mẫu repo tự cảnh báo" in main and "mẫu repo tự cảnh báo" in executors,
-      "SKILL.md/executors.md: the parent must check diff code against warnings the repository writes in its own comments")
+check("Mẫu repo tự cảnh báo" in main and "mẫu repo tự cảnh báo" in executors
+      and "Parent là tác giả (không được thêm finding nguồn `parent`): ghi `file:line` của lời cảnh báo" in main,
+      "SKILL.md/executors.md: the parent must check diff code against the repository's own warnings, also in author mode")
 check("**Giới hạn:**" in comment_tpl and "một lượt audit không vét hết" in comment_tpl,
       "pr-comment.md: the report must say one audit pass is not exhaustive")
 

@@ -132,7 +132,11 @@ Tìm issue từ body PR, tên nhánh, message commit, link bot. Tracker: config 
 
 Lấy được: bảng yêu cầu ↔ diff (đạt / chưa / ngoài scope), mỗi dòng trỏ file hoặc "không có trong diff".
 
-Không lấy được (chưa auth, không quyền, không có link): nói rõ. Chấm theo mô tả PR. Không bịa acceptance criteria.
+Luôn ghi **nguồn yêu cầu**: `issue`, `acceptance trong mô tả PR`, hoặc `chỉ mô tả PR`. Nguồn không đổi trọng số của hạng Yêu cầu; nó cho người đọc biết hạng đó được chấm trên nền nào. Danh sách yêu cầu đánh số cùng nguồn được đưa vào dòng `Requirements` của prompt vòng 1, để hai auditor chấm trên cùng một nền thay vì mỗi bên tự hiểu yêu cầu.
+
+Không lấy được issue (chưa auth, không quyền, không có link): nói rõ, chấm theo mô tả PR, nguồn `chỉ mô tả PR`. Không bịa acceptance criteria.
+
+Không có yêu cầu nào dùng được (không issue, và mô tả PR không nói PR phải làm gì): báo cáo là **tạm thời**. Hạng Yêu cầu ghi "chưa đủ cơ sở đánh giá acceptance", không chấm 0 hay 10. Điểm tổng tạm thời tính trên bốn hạng còn lại, chia lại theo tỉ lệ trọng số của chúng, và ghi công khai cách tính cạnh điểm. Cổng merge không đổi vì quy tắc này. Khi có yêu cầu, chấm lại hạng Yêu cầu và bỏ nhãn tạm thời.
 
 ## 3. Review và audit chéo
 
@@ -187,6 +191,24 @@ Rubric mặc định, mỗi hạng 0–10, rồi nhân trọng số:
 | Phạm vi và bảo trì | 10% |
 
 Repo có rubric riêng thì dùng rubric đó; không có thì config `rubric` (nếu có) thay trọng số mặc định. Làm tròn 0.5 sau khi cộng. Trần điểm trong [gates.md](gates.md) áp sau khi làm tròn; trần thắng nếu làm tròn vượt trần. Đối chiếu điểm với khung điểm trong [gates.md](gates.md).
+
+Cách chấm gộp hai phần: cách ngành quyết định merge, và rubric có trọng số của skill.
+
+- **Gate quyết định trước, như ngành làm** (GitHub branch protection, SonarQube quality gate, CodeRabbit approval limit): blocker, important do PR gây ra, CI failed hoặc không đọc được, test bắt buộc fail thì không merge, dù điểm cao. Chi tiết và trần điểm ở [gates.md](gates.md).
+- **Điểm có trọng số tóm tắt phần còn lại.** Các nguồn công khai đã đối chiếu (Google engineering practices, ISO/IEC 25010, PR-Agent, Qodo, CodeRabbit, SonarQube, các benchmark review) thống nhất về nội dung cần xem nhưng không công bố tỷ lệ chung, nên 35/25/15/15/10 là chính sách của skill. Điểm vẫn là một điều kiện của cổng (ngưỡng), nhưng không bù được gate.
+- Một bộ trọng số cho mọi PR, kể cả PR chỉ đổi docs hoặc chỉ đổi test. Repo muốn tỷ lệ khác thì ghi đè qua `rubric`. Chỉ đổi bộ mặc định khi có PR thật bị chấm sai vì trọng số, không phải vì bỏ sót finding, thiếu context hay chấm severity không đều.
+
+Nội dung cần xem theo danh sách của Google ("What to look for in a code review"), gắn vào hạng hiện có. Mỗi finding có đúng một hạng chính, để không trừ hai lần:
+
+| Hạng | Google: nội dung cần xem | Thêm của skill |
+|---|---|---|
+| Đúng đắn / bảo mật | Functionality: hành vi đúng ý tác giả và có lợi cho người dùng, edge case, concurrency | Bảo mật, an toàn dữ liệu, hồi quy so với base, performance vượt ngưỡng chấp nhận được |
+| Yêu cầu | Ý định của thay đổi | Đối chiếu từng yêu cầu với diff, theo nguồn đã ghi |
+| Chất lượng và kiến trúc | Design, complexity, naming, comments, style | Performance chưa vi phạm ngưỡng |
+| Test và kiểm chứng | Tests: có, đúng, hữu ích, sẽ fail khi code hỏng | Kiểm chứng đã thật sự chạy; với docs là link, lệnh, ví dụ chạy được |
+| Phạm vi và bảo trì | Documentation đi kèm thay đổi; không over-engineer; consistency | Thay đổi ngoài yêu cầu, chi phí đổi về sau |
+
+Mức độ (blocker / important / nit) là trục riêng, không phải một hạng.
 
 Không trừ hai lần cho cùng một finding.
 

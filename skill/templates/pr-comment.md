@@ -22,7 +22,7 @@ Finding loại bỏ thì một dòng lý do, không giải thích dài.
 ```markdown
 ## Review chấm điểm — <issue-id hoặc "không có issue"> / PR #<number>
 
-**Điểm tổng: X / 10**
+**Điểm tổng: X / 10** <không có yêu cầu dùng được: "(tạm thời — chưa đủ cơ sở đánh giá acceptance; tính trên bốn hạng còn lại)">
 **Verdict:** Có thể merge | Nên sửa trước khi merge | Chưa nên merge
 
 <câu mở — xem cuối file>
@@ -32,6 +32,7 @@ Finding loại bỏ thì một dòng lý do, không giải thích dài.
 - **Coverage:** <đủ, hoặc danh sách file chưa kiểm>
 - **Parent:** đã đọc lại dòng được trích trước khi cho vào điểm
 - **Rule / issue:** <path rule đã áp, id issue, hoặc "không lấy được issue — chấm theo mô tả PR">
+- **Nguồn yêu cầu:** <issue | acceptance trong mô tả PR | chỉ mô tả PR | không có — báo cáo tạm thời>
 - **CI:** <status và exit của scripts/ci_check.py trên SHA đã review, kèm lý do nếu không success. Không ghi là test local nếu chưa chạy>
 
 ### Cổng merge
@@ -49,7 +50,7 @@ Finding loại bỏ thì một dòng lý do, không giải thích dài.
 | <điều kiện> | <file hoặc "không có"> | đạt / chưa / ngoài scope |
 
 ### Bảng điểm
-<!-- Một hàng cho mỗi hạng của rubric đã áp, đúng tên và trọng số. Dưới đây là rubric mặc định. -->
+<!-- Một hàng cho mỗi hạng của rubric đã áp, đúng tên và trọng số. Dưới đây là rubric mặc định. Không có yêu cầu dùng được: hàng Yêu cầu ghi "chưa đủ cơ sở" ở cột Điểm. -->
 
 | Hạng mục | Trọng số | Điểm | Bằng chứng |
 |---|---:|---:|---|

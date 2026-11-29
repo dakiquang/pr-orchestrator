@@ -154,6 +154,13 @@ check("Parent candidates (author mode)" in r2 and "Parent candidates (author mod
       "prompt-r2.md/prompt-followup.md/executors.md: author-mode candidates need a template slot and a contract exception")
 check("**Giới hạn:**" in comment_tpl and "một lượt audit không vét hết" in comment_tpl,
       "pr-comment.md: the report must say one audit pass is not exhaustive")
+write_modes = SKILL / "write-modes.md"
+write_text = write_modes.read_text(encoding="utf-8") if write_modes.is_file() else ""
+check("Comment, merge, release, sync" in write_text and "Comment, merge, release, sync" not in main
+      and "`review` không đọc" in main,
+      "SKILL.md: write-mode steps live in write-modes.md, which review does not load")
+check("Tối đa hai lượt follow-up" in executors and "chỉ còn nit" in executors,
+      "executors.md: follow-ups are capped and stop when only nits remain")
 
 # Bundled scripts run from the skill directory, never relative to the repository under review.
 check("<skill_dir>/scripts/ci_check.py" in main, "SKILL.md: ci_check.py must be invoked as <skill_dir>/scripts/ci_check.py")

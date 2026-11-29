@@ -118,8 +118,10 @@ executors = (SKILL / "executors.md").read_text(encoding="utf-8")
 check("tái hiện lời reject" in executors and "không có lệnh nào kiểm được → tin lời reject" in executors,
       "executors.md: a reject must be reproduced before the parent overrules it")
 check("Tiêu đề PR một mình không là yêu cầu dùng được" in main, "SKILL.md: a title alone must not count as requirements")
-check("Không spawn `scout` theo mặc định" in executors, "executors.md: mode-two auditors must not use an agent with an unchosen model")
-check("không lấy theo lời agent tự khai" in executors, "executors.md: auditor model must come from session metadata")
+check("Không spawn auditor bằng `scout`" in executors, "executors.md: mode-two auditors must not be spawned as scout")
+check("không lấy theo lời agent tự khai" in executors and "không xác minh được model" not in executors,
+      "executors.md: auditor model must come from session metadata; unreadable means cancel the pair")
+check("Commit mới do parent viết" in executors, "executors.md: fixes written by the parent need independent follow-up auditors")
 followup = SKILL / "templates" / "prompt-followup.md"
 check(followup.is_file() and "resolved: true|false" in followup.read_text(encoding="utf-8"),
       "templates/prompt-followup.md: missing the follow-up review template")

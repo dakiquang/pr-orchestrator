@@ -1,6 +1,6 @@
 # Prompt review lại phần mới (auditor, cùng phiên)
 
-Dùng khi head của PR có commit mới sau lần review (thường là commit sửa finding). Parent ghi `$work/fix-<sha>.diff` (`git show <sha>` hoặc diff từ SHA đã review tới head mới) và snapshot mới `head<n>b/`, điền các chỗ `<…>`, rồi gửi cho đúng phiên auditor của vòng trước (`codex exec resume <thread>`, hoặc nhắn lại agent omp đó). Mode hai: gửi cho cả hai auditor.
+Dùng khi head của PR có commit mới sau lần review (thường là commit sửa finding). Ai nhận prompt này (cùng phiên hay phiên mới, khi parent viết commit mới) theo [executors.md](../executors.md), đoạn "Head có commit mới sau review". Parent ghi `$work/fix-<sha>.diff` (`git show <sha>` hoặc diff từ SHA đã review tới head mới) và snapshot mới `head<n>b/`, điền các chỗ `<…>`, rồi gửi: `codex exec resume <thread>` với cùng cờ như vòng 2 (mục "Gọi Codex"), hoặc nhắn lại agent omp đó. Mode hai: gửi cho cả hai auditor.
 
 ```text
 Follow-up audit, read-only, same rules as round 1 (local files only, no writes, no network, cwd = work directory, relative paths, line numbers from the snapshot).

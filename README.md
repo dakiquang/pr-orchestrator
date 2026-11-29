@@ -40,10 +40,13 @@ A PR with no mode runs `review`.
 - No force-push, `--no-verify`, destructive reset or secret commit.
 - Permission covers one PR. Anything else needs a separate request.
 - Commands are discovered from the repository, never guessed.
-- CI is decided by [`ci_check.py`](skill/scripts/ci_check.py) on the reviewed head, read-only: rollup, the head's check runs and GitHub Actions run conclusions (a workflow that fails before creating jobs has no check in the rollup); only the newest run of each workflow counts. A failed or unreadable CI always closes the merge gate.
+- CI is decided by [`ci_check.py`](skill/scripts/ci_check.py) on the reviewed head, read-only: rollup, the head's check runs and GitHub Actions run conclusions (a workflow that fails before creating jobs has no check in the rollup); only the newest run of each workflow counts. A failed or unreadable CI always closes the merge gate. Exit 2 means CI has not decided yet and names why: `pending` (running, or nothing succeeded yet), `awaiting_approval` (a fork's Actions run waits for a maintainer, so CI never ran) or `no_checks` (the repository reports none). Exit 2 blocks only with `merge.require_ci: true`.
 - On your own PR (author matches any `gh` login on the machine), the comment drops the mention and the personal voice: score and findings only.
-- When the running agent wrote or committed part of the diff, that session does not review it: two fresh auditors from different model families score it (one may share the implementer's family), or the run asks.
-- Auditor logs copy each command verbatim and list per-file coverage; a miscopied command is a method note, not a rejection, and code files nobody read cap the score.
+- When the running agent wrote or committed part of the diff, that session does not review it: two fresh auditors from different model families score it (one may share the implementer's family), or the run asks. Fixes the agent writes after a review go to independent auditors too.
+- Each auditor's real model is read from its session metadata (Codex rollout, omp session file), never from what the auditor says about itself; an unverifiable model cancels that pair. Auditors are spawned with a chosen model, never as a generic scout agent.
+- Auditor logs copy each command verbatim, run from the work directory with relative paths, cite line numbers from the head snapshot (not the diff), and list per-file coverage; a miscopied command is a method note, not a rejection, and code files nobody read cap the score.
+- A rejected finding is kept only if the parent reproduces why the reject is wrong. Re-reviews after new commits use [prompt-followup.md](skill/templates/prompt-followup.md).
+- The parent also checks the diff against warnings the repository writes in its own comments, and every report states that one audit pass is not exhaustive.
 - Before a commit or push, the commit email (`commit_email`) and the `gh` account are checked; before a push or merge, the workflows it triggers are listed, saying whether anything releases or deploys. With no `merge.method`, the method is inferred from the base branch history before asking.
 - A fix to the lower PR of a stack is carried to the upper PR, rewritten if the upper PR changed that code, and retested there.
 
@@ -60,6 +63,8 @@ A PR with no mode runs `review`.
 Hard caps and merge gates are in [gates.md](skill/gates.md). A repository can override all of this with `.pr-orchestrator.yml`; see [config.example.yml](skill/config.example.yml).
 
 Merge decisions follow industry practice first: severity gates (blockers, important findings, failed or unreadable CI, failing required tests) block a merge regardless of the score, as in GitHub branch protection, SonarQube quality gates and CodeRabbit approval limits. The weighted score summarizes the rest; public sources (Google engineering practices, ISO/IEC 25010, PR-Agent, Qodo, CodeRabbit, SonarQube, review benchmarks) agree on what to check but publish no common split, so the weights are the skill's policy, and each category carries Google's "what to look for" checklist. One set applies to every PR. Each review records where the requirements came from; with no usable requirements the score is marked provisional instead of guessing that category.
+
+Every finding states its likelihood (`likely` / `possible` / `unlikely`) and a realistic trigger. Blockers and important findings need a trigger reachable in normal use; an `unlikely` finding is at most a nit unless it is a security or data-loss risk. An `unlikely` finding is not rejected only because its impact depends on an unproven condition. AI attribution in someone else's commits counts only when the repository forbids it; a PR title alone is not a requirement.
 
 ## Install
 

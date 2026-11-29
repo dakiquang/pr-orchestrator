@@ -183,7 +183,7 @@ Mỗi auditor đọc lại dòng bên kia đã trích. Với từng finding:
 | `reject` | Sai dòng, lệnh không thể ra claim đó, coi lỗi cũ là lỗi PR, bỏ caller bắt buộc, trái rule repo đã nêu |
 | `unverified` | Claim có thể đúng nhưng log không đủ để kiểm lại. Dòng trích đúng và tự kiểm lại ra claim, nhưng lệnh trong log chép sai: `unverified` với lý do `method transcription:`, không `reject` |
 
-Không thêm finding mới ở vòng 2. Finding mới chỉ từ vòng 1 hoặc từ parent sau khi parent tự kiểm chứng và ghi nguồn `parent`.
+Không thêm finding mới ở vòng 2. Finding mới chỉ từ vòng 1 hoặc từ parent sau khi parent tự kiểm chứng và ghi nguồn `parent`. Parent là tác giả thì không có nguồn `parent`; ngoại lệ duy nhất là candidate `P1…` về mẫu repo tự cảnh báo (SKILL.md mục 4), gửi qua khối "Parent candidates" của `prompt-r2.md` hoặc `prompt-followup.md`; candidate chỉ vào điểm qua verdict của auditor.
 
 Prompt và YAML phán quyết: [templates/prompt-r2.md](templates/prompt-r2.md).
 
@@ -206,7 +206,7 @@ Finding parent tự thấy, không có trong hai log: được thêm nếu cùng
 
 ## Việc parent không giao hết
 
-Dù hai auditor im: secret, commit lạ, convention commit, mất code base khi giải conflict, cùng mẫu ngoài diff, CI từ `scripts/ci_check.py`. Các mục này vẫn là việc của parent ở SKILL.md mục 4.
+Dù hai auditor im: secret, commit lạ, convention commit, mất code base khi giải conflict, cùng mẫu ngoài diff, mẫu repo tự cảnh báo trong comment, CI từ `scripts/ci_check.py`. Các mục này vẫn là việc của parent ở SKILL.md mục 4.
 
 ## Fallback thiếu công cụ
 

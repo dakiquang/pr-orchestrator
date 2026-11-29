@@ -156,6 +156,7 @@ Với mỗi finding còn sống:
 
 - Đọc caller, route, reducer, test quanh dòng đó, từ head SHA của PR (snapshot `$work/head<n>`, `gh api repos/<slug>/contents/<path>?ref=<headRefOid>`, hoặc `git show <sha>:<path>` nếu object đã có local). Grep working tree chỉ là bằng chứng nếu HEAD local đúng là head của PR. Nếu không, nói rõ và không dùng grep đó để kết tội PR.
 - Cùng mẫu ở chỗ khác trong đúng revision của PR.
+- Mẫu repo tự cảnh báo: grep comment và tài liệu trong file bị sửa (và tài liệu đóng góp) tìm lời cảnh báo về chính cấu trúc mà diff dùng (vd. comment "grep without -q … pipefail" trong khi diff thêm `| grep -q` dưới `pipefail`). Diff dùng đúng mẫu repo đã cảnh báo → finding, kể cả khi hai auditor im. Parent là tác giả (không được thêm finding nguồn `parent`): không đưa vào context vòng 1 (vòng 1 vẫn mù); chạy grep này trước khi gửi prompt vòng 2, rồi gửi cho cả hai auditor một candidate `P1…` cùng schema finding, kèm `file:line` của lời cảnh báo và của chỗ diff dùng mẫu đó, qua khối "Parent candidates" của `prompt-r2.md`. Thấy muộn hơn trên cùng head: gửi lại `prompt-r2.md` cho cùng phiên, phần log để "none", chỉ có khối candidate. Phần mới sau commit mới: khối candidate của `prompt-followup.md`. Candidate vào điểm khi ít nhất một auditor `accept` và không auditor nào `reject` với lý do parent tái hiện được; cả hai phải ra verdict, không được im.
 - Hồi quy so với base: dòng base mất khi giải conflict, hoặc hành vi base bị đổi ngoài yêu cầu.
 - Commit không liên quan lẫn trong PR.
 - Secret, file env bị commit.

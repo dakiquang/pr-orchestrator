@@ -27,4 +27,6 @@ verdicts:
 
 Other auditor's log:
 <nội dung a-r1.yaml>
+
+<Chỉ khi parent là tác giả và có mẫu repo tự cảnh báo (SKILL.md mục 4): thêm "Parent candidates (author mode): give each a verdict like the findings above; do not stay silent." kèm YAML của từng candidate `P1…` (cùng schema finding, có `file:line` của lời cảnh báo và của chỗ diff dùng mẫu đó). Không có thì bỏ khối này.>
 ```

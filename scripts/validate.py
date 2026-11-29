@@ -149,6 +149,9 @@ comment_tpl = (SKILL / "templates" / "pr-comment.md").read_text(encoding="utf-8"
 check("Mẫu repo tự cảnh báo" in main and "mẫu repo tự cảnh báo" in executors
       and "không đưa vào context vòng 1 (vòng 1 vẫn mù)" in main and "candidate `P1…`" in main,
       "SKILL.md/executors.md: the parent must check diff code against the repository's own warnings, also in author mode")
+check("Parent candidates (author mode)" in r2 and "Parent candidates (author mode)" in followup_text
+      and "candidate `P1…` về mẫu repo tự cảnh báo" in executors,
+      "prompt-r2.md/prompt-followup.md/executors.md: author-mode candidates need a template slot and a contract exception")
 check("**Giới hạn:**" in comment_tpl and "một lượt audit không vét hết" in comment_tpl,
       "pr-comment.md: the report must say one audit pass is not exhaustive")
 

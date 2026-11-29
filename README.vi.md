@@ -27,7 +27,14 @@ Dùng [`skills` CLI](https://github.com/vercel-labs/skills) (cần Node.js 22.20
 npx skills add dakiquang/pr-orchestrator -g
 ```
 
-`-g` cài cho user thay vì cho project hiện tại. Thêm `-a claude-code` (hoặc `-a codex`, …) để khỏi phải chọn agent. Muốn cố định một bản release thì dùng `dakiquang/pr-orchestrator@v0.4.0`. Cập nhật bằng `npx skills update pr-orchestrator`.
+`-g` cài cho user thay vì cho project hiện tại. Thêm `-a claude-code` (hoặc `-a codex`, …) để khỏi phải chọn agent. Muốn cố định một bản release thì dùng `dakiquang/pr-orchestrator@v0.4.0`.
+
+Để cập nhật, kiểm tra trước, rồi update với đúng phạm vi đã cài (`-g` nếu cài cho user, `-p` nếu cài cho project). Không ghi phạm vi thì CLI sẽ hỏi; dùng `-y` thì CLI tự đoán theo thư mục đang đứng:
+
+```bash
+npx skills check
+npx skills update pr-orchestrator -g
+```
 
 Dùng [GitHub CLI](https://cli.github.com/manual/gh_skill_install) (`gh skill` đang ở chế độ preview); mặc định lệnh này cài bản release có tag mới nhất:
 
@@ -35,7 +42,7 @@ Dùng [GitHub CLI](https://cli.github.com/manual/gh_skill_install) (`gh skill` �
 gh skill install dakiquang/pr-orchestrator pr-orchestrator --agent claude-code --scope user
 ```
 
-Cố định bản bằng `pr-orchestrator@v0.4.0`; cập nhật bằng `gh skill update`.
+Cố định bản bằng `pr-orchestrator@v0.4.0` hoặc `--pin v0.4.0`. Để cập nhật, chạy `gh skill update pr-orchestrator`; lệnh liệt kê các skill có bản mới và hỏi trước khi cập nhật (`--all` cập nhật mọi skill đã cài mà không hỏi). Bản cài đã cố định sẽ bị bỏ qua cho tới khi chạy `gh skill update pr-orchestrator --unpin`.
 
 Máy không có Node hay `gh` thì tải bản release mới nhất vào thư mục skill của agent. Thư mục cũ chỉ bị thay sau khi tải xong:
 
@@ -52,7 +59,7 @@ else
 fi
 ```
 
-Các lệnh trên áp dụng từ v0.4.0; các bản trước để skill ở `skill/` và viết hướng dẫn bằng tiếng Việt.
+Để cập nhật, chạy lại đúng khối lệnh trên. Các lệnh này áp dụng từ v0.4.0; các bản trước để skill ở `skill/` và viết hướng dẫn bằng tiếng Việt.
 
 Muốn sửa chính skill thì symlink tới một bản clone. Chạy lệnh dưới từ thư mục chứa bản clone; bản cài cũ chỉ bị thay khi tìm thấy bản clone:
 

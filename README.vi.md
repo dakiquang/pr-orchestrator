@@ -44,6 +44,8 @@ gh skill install dakiquang/pr-orchestrator pr-orchestrator --agent claude-code -
 
 Cố định bản bằng `pr-orchestrator@v0.4.0` hoặc `--pin v0.4.0`. Để cập nhật, chạy `gh skill update pr-orchestrator`; lệnh liệt kê các skill có bản mới và hỏi trước khi cập nhật (`--all` cập nhật mọi skill đã cài mà không hỏi). Bản cài đã cố định sẽ bị bỏ qua cho tới khi chạy `gh skill update pr-orchestrator --unpin`.
 
+Bản cài nào thì cập nhật bằng đúng công cụ đã cài nó. `gh skill update` bỏ qua bản do `npx skills` cài (báo skill không có GitHub metadata), còn `npx skills update` chỉ biết các bản cài ghi trong lock file của chính nó. Bản cài bằng tarball hay symlink thì không công cụ nào theo dõi.
+
 Máy không có Node hay `gh` thì tải bản release mới nhất vào thư mục skill của agent. Thư mục cũ chỉ bị thay sau khi tải xong:
 
 ```bash

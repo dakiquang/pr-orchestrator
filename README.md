@@ -74,14 +74,16 @@ Install the latest release, pinned to its tag, into your agent's skills folder a
 dest=~/.claude/skills/pr-orchestrator   # Codex: ~/.codex/skills/pr-orchestrator, omp: ~/.omp/agent/skills/pr-orchestrator
 tag=$(curl -fsSL https://api.github.com/repos/dakiquang/pr-orchestrator/releases/latest \
   | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
-[ -n "$tag" ] || { echo "could not read the latest release"; exit 1; }
-rm -rf "$dest" && mkdir -p "$dest"
-curl -fsSL "https://github.com/dakiquang/pr-orchestrator/archive/refs/tags/$tag.tar.gz" \
-  | tar -xz -C "$dest" --strip-components=2 "pr-orchestrator-${tag#v}/skill"
-echo "installed $tag"
+tmp=$(mktemp -d)
+if [ -n "$tag" ] && curl -fsSL "https://github.com/dakiquang/pr-orchestrator/archive/refs/tags/$tag.tar.gz" \
+     | tar -xz -C "$tmp" --strip-components=2 "pr-orchestrator-${tag#v}/skill"; then
+  rm -rf "$dest" && mkdir -p "$(dirname "$dest")" && mv "$tmp" "$dest" && echo "installed $tag"
+else
+  rm -rf "$tmp"; echo "download failed; $dest left unchanged"
+fi
 ```
 
-To update, run the same commands again: `rm -rf` clears files a newer release removed. For a specific version, set `tag=v0.3.1` instead of asking the API. With several agents on one machine, install once and symlink the other skills folders to that directory, so every agent runs the same release.
+To update, run the same commands again: the old folder is replaced only after the new release has downloaded, so files a newer release removed are gone and a failed download keeps the current install. For a specific version, set `tag=v0.3.1` instead of asking the API. With several agents on one machine, install once and symlink the other skills folders to that directory, so every agent runs the same release.
 
 To work on the skill itself, symlink the folder to a clone instead (`ln -s "$PWD/pr-orchestrator/skill" ~/.claude/skills/pr-orchestrator`). The agent then runs whatever branch the clone has checked out, including unmerged changes.
 

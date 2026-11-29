@@ -159,8 +159,13 @@ write_text = write_modes.read_text(encoding="utf-8") if write_modes.is_file() el
 check("Comment, merge, release, sync" in write_text and "Comment, merge, release, sync" not in main
       and "`review` không đọc" in main,
       "SKILL.md: write-mode steps live in write-modes.md, which review does not load")
-check("Tối đa hai lượt follow-up" in executors and "chỉ còn nit" in executors,
-      "executors.md: follow-ups are capped and stop when only nits remain")
+for phrase in ["Lỗi đã có trên base là baseline", "`git diff --cached --check`", "Config `commit_email` có giá trị mà email khác → dừng",
+               "--match-head-commit <SHA đã review>", "đa số hai parent → merge commit", "`git cherry-pick -x <sha>…`",
+               "Tag trỏ đúng đầu nhánh release"]:
+    check(phrase in write_text and phrase not in main, f"write-modes.md: moved rule missing or duplicated in SKILL.md: {phrase}")
+for phrase in ["Tối đa hai lượt follow-up", "chỉ còn nit", "không tự chạy lượt thứ ba",
+               "Head có commit mới sau lượt thứ hai", "khối \"Phiên mới\" của mẫu follow-up"]:
+    check(phrase in executors, f"executors.md: follow-up cap rule missing: {phrase}")
 
 # Bundled scripts run from the skill directory, never relative to the repository under review.
 check("<skill_dir>/scripts/ci_check.py" in main, "SKILL.md: ci_check.py must be invoked as <skill_dir>/scripts/ci_check.py")

@@ -208,7 +208,7 @@ Nội dung cần xem theo danh sách của Google ("What to look for in a code r
 | Test và kiểm chứng | Tests: có, đúng, hữu ích, sẽ fail khi code hỏng | Kiểm chứng đã thật sự chạy; với docs là link, lệnh, ví dụ chạy được |
 | Phạm vi và bảo trì | Documentation đi kèm thay đổi; không over-engineer; consistency | Thay đổi ngoài yêu cầu, chi phí đổi về sau |
 
-Mức độ (blocker / important / nit) là trục riêng, không phải một hạng.
+Mức độ (blocker / important / nit) là trục riêng, không phải một hạng. Mức độ xét cả tác động lẫn khả năng xảy ra: mỗi finding ghi `likelihood` (`likely` / `possible` / `unlikely`) và `trigger` (đường đi thực tế làm lỗi xảy ra). Important cần một trigger có thể gặp khi dùng bình thường; finding `unlikely` không được là important, trừ rủi ro bảo mật hoặc mất dữ liệu, khi đó ghi lý do trong impact. Parent hạ mức khi trigger không thực tế, và ghi lý do cạnh finding.
 
 Không trừ hai lần cho cùng một finding.
 

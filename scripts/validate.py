@@ -147,7 +147,7 @@ check("impact phụ thuộc điều kiện chưa chứng minh" in executors,
       "executors.md: the parent must not trust a reject based only on an unproven condition")
 comment_tpl = (SKILL / "templates" / "pr-comment.md").read_text(encoding="utf-8")
 check("Mẫu repo tự cảnh báo" in main and "mẫu repo tự cảnh báo" in executors
-      and "Parent là tác giả (không được thêm finding nguồn `parent`): ghi `file:line` của lời cảnh báo" in main,
+      and "không đưa vào context vòng 1 (vòng 1 vẫn mù)" in main and "candidate `P1…`" in main,
       "SKILL.md/executors.md: the parent must check diff code against the repository's own warnings, also in author mode")
 check("**Giới hạn:**" in comment_tpl and "một lượt audit không vét hết" in comment_tpl,
       "pr-comment.md: the report must say one audit pass is not exhaustive")

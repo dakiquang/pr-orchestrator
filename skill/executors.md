@@ -129,9 +129,11 @@ omp config get modelRoles
 
 In JSON `{role: "provider/model-id[:effort]"}`. Chọn hai role mà model id khác nhau, và khác model của parent nếu còn lựa chọn. Parent là tác giả: hai auditor phải khác họ nhau; một trong hai được cùng họ implementer. Họ xét theo model id, không theo provider: một provider có thể phục vụ model của họ khác (vd. một provider proxy chạy cả Claude lẫn Gemini). Không ghi selector của máy này vào skill. Role không đọc được → hỏi một lần.
 
-Spawn một lượt, song song, agent read-only (`scout`, hoặc agent review mà tài liệu session ghi là không ghi file). Mỗi task một `model`. Prompt vòng 1 giống hệt nhau và không chứa finding của ai.
+Spawn một lượt, song song, agent read-only (agent review mà tài liệu session ghi là không ghi file). Mỗi task một `model`, chỉ định rõ lúc spawn hoặc đặt cho agent trước khi nó chạy. Không spawn `scout` theo mặc định: agent đó chạy theo role riêng của runtime (thường là model nhỏ hoặc model khác cặp đã chọn) chứ không theo cặp parent chọn. Model thật của mỗi auditor lấy từ metadata của phiên agent (output của task tool, transcript, cấu hình phiên), không lấy theo lời agent tự khai trong `auditor.model`; không đọc được → ghi "không xác minh được model" trong "Nguồn review". Prompt vòng 1 giống hệt nhau và không chứa finding của ai.
 
 Vòng 2, sau khi cả hai đã trả lời: spawn lại đúng hai model. A nhận log của B. B nhận log của A. Không đưa điểm parent đã nghĩ.
+
+Head có commit mới sau review (mọi mode): review lại phần mới theo [templates/prompt-followup.md](templates/prompt-followup.md), gửi cho đúng phiên auditor đã review (mode hai: cả hai phiên), không viết prompt tay.
 
 ## Orca
 

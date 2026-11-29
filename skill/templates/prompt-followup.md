@@ -1,0 +1,20 @@
+# Prompt review lại phần mới (auditor, cùng phiên)
+
+Dùng khi head của PR có commit mới sau lần review (thường là commit sửa finding). Parent ghi `$work/fix-<sha>.diff` (`git show <sha>` hoặc diff từ SHA đã review tới head mới) và snapshot mới `head<n>b/`, điền các chỗ `<…>`, rồi gửi cho đúng phiên auditor của vòng trước (`codex exec resume <thread>`, hoặc nhắn lại agent omp đó). Mode hai: gửi cho cả hai auditor.
+
+```text
+Follow-up audit, read-only, same rules as round 1 (local files only, no writes, no network, cwd = work directory, relative paths, line numbers from the snapshot).
+The author changed the PR after review in <sha list> (diff: fix-<sha>.diff; new snapshot: head<n>b/). <Other changes on the branch, e.g. "It also merged main; that part is PR #<m>, already reviewed.">
+Findings the author says are fixed: <ids>. Findings rejected in round 2 and left unchanged: <ids or "none">.
+For each fixed finding, check whether the change resolves it. Then look for new defects introduced by the new commits only.
+
+Output only this YAML:
+verdicts:
+  - id: <id>
+    resolved: true|false
+    lines_reread: path:start-end
+    reason: one sentence
+findings: []  # same schema as round 1, ids N1..., empty if none
+```
+
+`resolved: false` hoặc có finding `N…` mới → finding đó đi qua đúng quy trình vòng 2 trong [executors.md](../executors.md) trước khi vào điểm.

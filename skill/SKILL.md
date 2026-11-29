@@ -136,7 +136,7 @@ Luôn ghi **nguồn yêu cầu**: `issue`, `acceptance trong mô tả PR`, hoặ
 
 Không lấy được issue (chưa auth, không quyền, không có link): nói rõ, chấm theo mô tả PR, nguồn `chỉ mô tả PR`. Không bịa acceptance criteria.
 
-Không có yêu cầu nào dùng được (không issue, và mô tả PR không nói PR phải làm gì): báo cáo là **tạm thời**. Hạng Yêu cầu ghi "chưa đủ cơ sở đánh giá acceptance", không chấm 0 hay 10. Điểm tổng tạm thời tính trên bốn hạng còn lại, chia lại theo tỉ lệ trọng số của chúng, và ghi công khai cách tính cạnh điểm. Cổng merge không đổi vì quy tắc này. Khi có yêu cầu, chấm lại hạng Yêu cầu và bỏ nhãn tạm thời.
+Không có yêu cầu nào dùng được (không issue, và mô tả PR không nói PR phải làm gì): báo cáo là **tạm thời**. Tiêu đề PR một mình không là yêu cầu dùng được: nó nói PR đổi gì, không nói thế nào là xong. Hạng Yêu cầu ghi "chưa đủ cơ sở đánh giá acceptance", không chấm 0 hay 10. Điểm tổng tạm thời tính trên bốn hạng còn lại, chia lại theo tỉ lệ trọng số của chúng, và ghi công khai cách tính cạnh điểm. Cổng merge không đổi vì quy tắc này. Khi có yêu cầu, chấm lại hạng Yêu cầu và bỏ nhãn tạm thời.
 
 ## 3. Review và audit chéo
 

@@ -8,8 +8,9 @@ rollup, so the rollup alone can look green.
 Only the newest run of each workflow and the newest check of each name count: a run replaced on the same head (for
 example cancelled by a newer run) does not decide CI.
 
-Prints one JSON object and exits 0 success, 1 failed, 2 not decided yet (`pending`: checks still running;
-`awaiting_approval`: a workflow waits for a maintainer to approve it; `no_checks`: nothing reported for this head),
+Prints one JSON object and exits 0 success, 1 failed, 2 not decided yet (`pending`: checks still running, or nothing
+succeeded yet such as only skipped checks; `awaiting_approval`: a GitHub Actions run waits for a maintainer to approve
+it; `no_checks`: nothing reported for this head),
 3 head moved (`head_moved`) or PR not open (`not_open`), 4 tool error. Never writes to GitHub and never retries.
 """
 
@@ -94,10 +95,13 @@ def api_items(entries, source):
 def decide(items):
     for item in items:
         item["result"] = item["result"].upper() or "PENDING"
-    failed = [item for item in items if item["result"] not in OK | WAITING | APPROVAL]
+    def awaiting(item):  # only an Actions run waits for approval; an app's check asking for action is a failure
+        return item["source"] == "workflow_run" and item["result"] in APPROVAL
+
+    failed = [item for item in items if item["result"] not in OK | WAITING and not awaiting(item)]
     if failed:
         return "failed", [f"{item['source']} {item['name']}: {item['result']}" for item in failed]
-    approval = [item for item in items if item["result"] in APPROVAL]
+    approval = [item for item in items if awaiting(item)]
     if approval:
         return "awaiting_approval", [f"{item['source']} {item['name']}: waiting for a maintainer to approve the run"
                                      for item in approval]

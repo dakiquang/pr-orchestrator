@@ -86,6 +86,10 @@ class CICheckTests(unittest.TestCase):
             "workflow_runs": [workflow_run("ci", conclusion="action_required")]})
         self.assertEqual((code, result["status"]), (1, "failed"))
 
+    def test_a_check_run_asking_for_action_is_a_failure_not_an_approval(self):
+        code, result, _ = self.run_check({"pr": pr(GREEN_ROLLUP), "check_runs": [check_run("security", conclusion="action_required")]})
+        self.assertEqual((code, result["status"]), (1, "failed"))
+
     def test_only_skipped_checks_are_pending(self):
         skipped = [{"__typename": "CheckRun", "name": "test", "status": "COMPLETED", "conclusion": "SKIPPED"}]
         code, result, _ = self.run_check({"pr": pr(skipped), "check_runs": [check_run("test", conclusion="skipped")]})

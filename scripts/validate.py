@@ -124,12 +124,18 @@ check("A PR title alone is not a usable requirement" in main, "SKILL.md: a title
 check("Do not spawn auditors as `scout`" in executors, "executors.md: mode-two auditors must not be spawned as scout")
 check("not from the agent's own claim" in executors and "cannot verify the model" not in executors,
       "executors.md: auditor model must come from session metadata; unreadable means cancel the pair")
+check("Round 2 covers only findings whose severity is blocker or important" in executors
+      and "round 2 skipped: no blocker or important finding" in executors and "selected findings only" in r2,
+      "executors.md/prompt-r2.md: round 2 must cross-check only blockers and importants")
 check("New commits written by the parent" in executors, "executors.md: fixes written by the parent need independent follow-up auditors")
 followup = SKILL / "templates" / "prompt-followup.md"
 followup_text = followup.read_text(encoding="utf-8") if followup.is_file() else ""
 check("resolved: true|false" in followup_text and "Findings under review:" in followup_text,
       "templates/prompt-followup.md: missing the follow-up review template or the context for fresh sessions")
 check("prompt-followup.md" in executors, "executors.md: follow-up review must use templates/prompt-followup.md")
+check(all("<minutes> minutes" in text for text in (r1, r2, followup_text)) and "with_limit() {" in executors
+      and "auditor B round 2 failed or timed out" in executors,
+      "prompt-r1/r2/followup.md, executors.md: every auditor run must see its time limit, be stopped there, and fail on a bad exit")
 for phrase, why in [("the agent's session file", "the omp model comes from the agent session file"),
                     ("Skip records with `purpose: auto-thinking`", "auto-thinking records are not the audit model"),
                     ("More than one audit model in the file → treat the model id as unknown", "several audit models mean unknown")]:

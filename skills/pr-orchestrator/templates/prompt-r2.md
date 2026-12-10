@@ -1,9 +1,10 @@
 # Round-2 prompt (auditor, same session as round 1)
 
-Send with `codex exec resume <thread>` (see executors.md). The parent copies `a-r1.yaml` verbatim into the `<…>` slot.
+Send with `codex exec resume <thread>` (see executors.md). The parent copies `a-r1.yaml` verbatim into the `<…>` slot, keeping its `auditor` block and only the findings selected for round 2 (executors.md, section "Round-2 contract"). Nothing selected (no blocker, no important, no parent candidate) → round 2 is skipped; do not send this prompt. Only candidates selected → the log slot is "none" and the candidate block is sent.
 
 ```text
 Round 2. Below is the other auditor's round-1 log. Audit its method, not its tone.
+Time: this audit is stopped after <minutes> minutes; plan your reading to report within that time.
 
 For every finding, re-read the cited file and lines yourself, then give one verdict:
 - accept: the search could produce the claim, the cited line contains it, the check reproduces, and it is not a pre-existing defect.
@@ -25,8 +26,8 @@ verdicts:
     lines_reread: path:start-end
     reason: one sentence
 
-Other auditor's log:
-<contents of a-r1.yaml>
+Other auditor's log (blocker and important findings only):
+<contents of a-r1.yaml, selected findings only>
 
 <Only when the parent is the author and found patterns the repo warns against (SKILL.md section 4): add "Parent candidates (author mode): give each a verdict like the findings above; do not stay silent." with the YAML of each candidate `P1…` (same finding schema, with the `file:line` of the warning and of the diff spot using that pattern). None: drop this block.>
 ```

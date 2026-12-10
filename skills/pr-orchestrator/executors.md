@@ -51,7 +51,7 @@ gh api "repos/<slug>/tarball/<headRefOid>" > "$work/head<n>.tgz" \
 
 `pr<n>.json` `.headRefOid` must equal the `<headRefOid>` used for the tarball. Different → the PR just got a new commit: redo intake; do not mix the diff of one head with a snapshot of another.
 
-Repo larger than 100000 KB, or tarball fails: do not download the tarball. The parent fetches only the files in the diff (skip files whose `changeType` is `DELETED` in `pr<n>.json`) and the rule files it read, into the matching paths under `$work/head<n>`:
+Repo larger than 100000 KB, or tarball fails: do not download the tarball. The parent fetches only the files in the diff (skip files whose `changeType` is `DELETED` in `pr<n>.json`) into the matching paths under `$work/head<n>`:
 
 ```bash
 mkdir -p "$(dirname "$work/head<n>/<path>")"
@@ -61,7 +61,13 @@ gh api "repos/<slug>/contents/<path>?ref=<headRefOid>" --jq .content > "$work/b6
 
 `gh api` fails, or a file comes out empty while the diff adds lines → stop; do not run auditors on an incomplete snapshot. Files larger than 1 MB have no `.content` through this API: state in the prompt that the file exists only in the diff.
 
-Need to compare with base: fetch the matching base files into `$work/base<n>` the same way, with `ref=<baseRefName>`.
+Rule files and `.pr-orchestrator.yml` come from the base branch (SKILL.md, section "Which rules win"): fetch the ones that exist into `$work/base<n>` the same way, with `ref=<baseRefName>`. A 404 there means the file does not exist and is not a failure. For a rule directory, list it, then list every entry of type `dir` the same way until only files remain (local skills keep one folder per skill), and fetch each file:
+
+```bash
+gh api "repos/<slug>/contents/<dir>?ref=<baseRefName>" --jq '.[] | "\(.type) \(.path)"'
+```
+
+Need to compare with base: fetch the matching base files there too.
 
 `$work` is outside the repo; it is the only temp location `review` may write. Round-1 and round-2 prompts also live in `$work`.
 
@@ -180,7 +186,7 @@ Two calls, two different targets, prompt on stdin, long enough timeout, no extra
 
 ## Round-1 contract
 
-Same input for every auditor, per [templates/prompt-r1.md](templates/prompt-r1.md): for each PR `pr<n>.diff`, `pr<n>.json` (body, commits with messages), snapshot `head<n>/` (and `base<n>/` if present), the repo rules read, config if any. Auditors read local files, no network calls. The template keeps the prohibitions and the YAML output as is; do not rewrite it by hand.
+Same input for every auditor, per [templates/prompt-r1.md](templates/prompt-r1.md): for each PR `pr<n>.diff`, `pr<n>.json` (body, commits with messages), snapshot `head<n>/` (and `base<n>/` if present), the repo rules and config read from base, if any. Auditors read local files, no network calls. The template keeps the prohibitions and the YAML output as is; do not rewrite it by hand.
 
 `cmd` in the log is the command that ran, copied verbatim; one miscopied command makes round 2 unable to re-check. Commands run from `$work` with relative paths and no session shell variables (a verbatim `"$W/…"` still cannot be rerun on the other auditor's side). `line` is the line number in the `head<n>/` snapshot file, not the position in `pr<n>.diff`. `coverage` lists every assigned file with `full`, `partial` or `no`.
 

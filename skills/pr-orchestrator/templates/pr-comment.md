@@ -30,7 +30,7 @@ An excluded finding gets one line of reason, no long explanation.
 <opening line — see end of file>
 
 ### Review sources
-- **Auditors:** <model A> and <model B> — cross-audit of how findings were found and verified. Disagreements: <short, or none>. <Parent is the author: "Parent is the author — mode two, parent is not an auditor">
+- **Auditors:** <model A> and <model B> — cross-audit of how findings were found and verified. Disagreements: <short, or none>. <Round 2 covered: blockers and importants, or "skipped: no blocker or important finding"; nits re-read by the parent only, not cross-checked>. <Parent is the author: "Parent is the author — mode two, parent is not an auditor">
 - **Coverage:** <full, or list of unchecked files>
 - **Parent:** re-read the cited lines before scoring them
 - **Rules / issue:** <rule paths applied, issue id, or "issue unavailable — scored against the PR description">

@@ -12,6 +12,7 @@ Repository rules read by the parent: <path in the snapshot, or "none">.
 Files assigned to you: <single PR split by file groups: path list of this group; not split: "every file in each diff">.
 Requirements (source: <issue | acceptance in PR body | PR description only | none usable>): <numbered requirement list the parent built in section 2; none usable → "none usable: do not score requirements, report them as not assessable">.
 Context from the parent (max ~10 lines, facts only, no suspected findings): <…>
+Time: this audit is stopped after <minutes> minutes; plan your reading to report within that time.
 
 Rules: read local files only. Do not modify files, checkout, fetch, stash, commit, push, comment, merge, or create branches or worktrees. No network calls (no gh, curl, git fetch). Read-only commands are allowed.
 

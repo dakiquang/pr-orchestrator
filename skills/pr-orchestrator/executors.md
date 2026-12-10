@@ -12,14 +12,14 @@ When the skill runs in a live main thread (a session with its own model), the ma
 - The parent must be from a different family than the secondary auditor. Same family → pick another secondary auditor or ask once.
 - Round 1 runs in parallel: spawn the secondary auditor in the background first, then the parent reviews the full diff itself. The parent **writes its findings log to `$work/a-r1.yaml` per the round-1 contract before reading the secondary auditor's log**. Do not edit that file after reading the other log.
 - Round 2, only for the findings the round-2 contract selects: the secondary auditor continues the exact round-1 session and receives those findings from the parent's log. The parent audits the selected findings of the secondary auditor's log per the round-2 contract and records a verdict for each.
-- The parent still does the final synthesis and the `file:line` re-read. A finding that only the parent found and only the parent `accept`s is not enough: it needs the secondary auditor's `accept`, or the parent must state why the secondary's `reject` is wrong.
+- The parent still does the final synthesis and the `file:line` re-read. A blocker or important that only the parent found and only the parent `accept`s is not enough: it needs the secondary auditor's `accept`, or the parent must state why the secondary's `reject` is wrong. A nit is decided by the parent's re-read alone (section "Parent synthesis").
 
 ### Parent is the author
 
 The parent is the author when it wrote or committed any line of the diff in this session, or when the PR was created by a runner whose implementer is from the parent's model family. Then the default above cannot be used: a session that wrote the code does not score itself, because it carries the context from writing it.
 
 - Mode `two` is required (section "Choosing a path"): two separate auditors, fresh sessions, from different families. One of them may be from the implementer's family, even the same model. The parent session is not auditor A.
-- Findings come only from the two auditors. The parent still re-reads `file:line` and applies the gates, but adds no findings with source `parent` and does not drop an auditor's finding on its own reasoning alone when the other auditor did not `reject` it.
+- Findings come only from the two auditors. The parent still re-reads `file:line` and applies the gates, but adds no findings with source `parent` and does not drop an auditor's blocker or important on its own reasoning alone when the other auditor did not `reject` it. An auditor's nit the parent cannot confirm by re-reading is dropped, as in section "Parent synthesis".
 - Not enough distinct model families → ask once; do not score, do not lower the bar to one auditor.
 - Record in "Review sources": parent is the author, mode `two` was used, the models of both auditors.
 
@@ -70,26 +70,33 @@ Need to compare with base: fetch the matching base files into `$work/base<n>` th
 ### Calling Codex
 
 ```bash
-codex exec --sandbox read-only --skip-git-repo-check -C "$work" -m "$model" \
-  --json -o "$work/b-r1.md" - < "$work/prompt-r1.md" > "$work/b-r1.jsonl" 2> "$work/b-r1.err" &
-b_pid=$!
-( sleep $((minutes * 60)); kill "$b_pid" 2>/dev/null ) & watchdog=$!
-# parent reviews the full diff, writes $work/a-r1.yaml, only then waits for B
-wait "$b_pid"; rc=$?; kill "$watchdog" 2>/dev/null
-[ "$rc" -eq 0 ] || { echo "auditor B failed or timed out: $work/b-r1.err"; exit 1; }   # stop, go to the Fallback table; do not resume
+# Runs "$@" with the caller's stdin/stdout/stderr, stops it after $minutes, and returns its exit status (143 when stopped).
+# The timer runs in its own subshell with output to /dev/null and is killed with its sleep, so nothing outlives the run.
+with_limit() {
+  "$@" <&0 &
+  pid=$!
+  ( trap 'kill "$s" 2>/dev/null; exit 0' TERM; sleep $((minutes * 60)) & s=$!; wait "$s"; kill "$pid" 2>/dev/null ) >/dev/null 2>&1 &
+  watchdog=$!
+  wait "$pid"; rc=$?
+  kill "$watchdog" 2>/dev/null; wait "$watchdog" 2>/dev/null
+  return "$rc"
+}
+
+# Round 1: run with the tool's background/async mode; meanwhile the parent reviews the full diff and writes $work/a-r1.yaml, only then reads B.
+with_limit codex exec --sandbox read-only --skip-git-repo-check -C "$work" -m "$model" \
+  --json -o "$work/b-r1.md" - < "$work/prompt-r1.md" > "$work/b-r1.jsonl" 2> "$work/b-r1.err" \
+  || { echo "auditor B failed or timed out: $work/b-r1.err"; exit 1; }   # stop, go to the Fallback table; do not resume
 thread=$(jq -r 'select(.type=="thread.started") | .thread_id' "$work/b-r1.jsonl" | head -n1)
 
-# only when the round-2 contract selects at least one finding
-codex exec resume "$thread" --skip-git-repo-check -m "$model" -c 'sandbox_mode="read-only"' \
-  -o "$work/b-r2.md" - < "$work/prompt-r2.md" > /dev/null 2> "$work/b-r2.err" &
-b_pid=$!
-( sleep $((minutes * 60)); kill "$b_pid" 2>/dev/null ) & watchdog=$!
-wait "$b_pid"; rc=$?; kill "$watchdog" 2>/dev/null
+# Round 2, only when the round-2 contract selects at least one finding or parent candidate.
+with_limit codex exec resume "$thread" --skip-git-repo-check -m "$model" -c 'sandbox_mode="read-only"' \
+  -o "$work/b-r2.md" - < "$work/prompt-r2.md" > /dev/null 2> "$work/b-r2.err" \
+  || { echo "auditor B round 2 failed or timed out: $work/b-r2.err"; exit 1; }   # stop, go to the Fallback table; never read a partial b-r2.md as verdicts
 ```
 
-- Every auditor run (round 1, round 2, follow-up, in any mode) has a time limit of `minutes`: 20 by default, more for a large PR (over ~2,000 diff lines) or high effort. The same number goes into the prompt's time line, so the auditor can plan its reading, and the watchdog (or the CLI/tool timeout flag, when there is one) stops the run there; the runtime default may be only a few minutes. Record the limit in `state.json`. A stopped run is a timeout: see the Fallback table.
+- Every auditor run (round 1, round 2, follow-up, in any mode) has a time limit of `minutes`: 20 by default, more for a large PR (over ~2,000 diff lines) or high effort. The same number goes into the prompt's time line, so the auditor can plan its reading, and `with_limit` (or the CLI/tool timeout flag, when there is one) stops the run there; the runtime default may be only a few minutes. Record the limit in `state.json`. A stopped run is a timeout: see the Fallback table.
 
-- Round 1 runs in the background (`&`). If the tool's shell does not keep jobs between calls, run the round-1 command with the tool's background/async mode instead of `&` + `wait`. The final answer is in `-o`. Take `thread_id` from the `thread.started` event in the JSONL. B fails → follow the Fallback table; do not score with one auditor.
+- Round 1 runs in the background: start it with the tool's background/async mode, which keeps the call alive while the parent reviews. The final answer is in `-o`. Take `thread_id` from the `thread.started` event in the JSONL. B fails → follow the Fallback table; do not score with one auditor.
 - Round 2 uses `resume`, not a new session: the auditor keeps what it read in round 1 and does not reread from scratch. `resume` has no `--sandbox` flag, so pass `-c 'sandbox_mode="read-only"'`.
 - Always pass `-m`. The auditor does not know its own model id (it misreports, e.g. "gpt-6" while running `gpt-6.1-sol`). Take the real model from the session rollout, after each round:
 
@@ -117,7 +124,7 @@ Use two separate auditors (section "Choosing a path" below) only when config set
 4. No orca: a headless delegator on `PATH` (command name discovered, no hard-coded home paths). Two different `--to`, read-only prompt.
 5. Still one model: ask once. Do not invent a second auditor. Do not score as dual-audit.
 
-Each auditor run has the time limit from section "Calling Codex", stated in its prompt and enforced by the CLI/tool timeout flag or a watchdog.
+Each auditor run has the time limit from section "Calling Codex", stated in its prompt and enforced by the CLI/tool timeout flag or `with_limit`.
 
 `review` does not create git worktrees, does not `orca worktree create`, does not checkout. Orca may only open agent terminals in the current worktree, or call headless.
 
@@ -185,7 +192,7 @@ The parent does not know which model id ran, or both logs are from the same mode
 
 ## Round-2 contract — audit the method, not the impression
 
-Round 2 covers only findings whose severity is blocker or important, as logged or as the parent judges it after re-reading the cited line, plus parent candidates `P1…`. Each auditor's log is sent with its `auditor` block and only those findings. No finding selected → skip round 2 and say so in the report ("round 2 skipped: no blocker or important finding"). Nits skip round 2 because they never cap the score or close the gate, while each resume rereads the whole session (in one measured run, round 2 read 1.45 times the input tokens of round 1). The parent still re-reads every nit (Parent synthesis, step 1), drops a nit it cannot confirm, and lists the rest as "not cross-checked".
+Round 2 covers only findings whose severity is blocker or important, as logged or as the parent judges it after re-reading the cited line, plus parent candidates `P1…`. Each auditor's log is sent with its `auditor` block and only those findings. Parent candidates count as selected even when no finding is: then the prompt carries only the candidate block. Nothing selected → skip round 2 and say so in the report ("round 2 skipped: no blocker or important finding"). Nits skip round 2 because they never cap the score or close the gate, while each resume rereads the whole session (in one measured run, round 2 read 1.45 times the input tokens of round 1). The parent still re-reads every nit (Parent synthesis, step 1), drops a nit it cannot confirm, and lists the rest as "not cross-checked".
 
 Each auditor re-reads the lines the other side cited. For each finding:
 

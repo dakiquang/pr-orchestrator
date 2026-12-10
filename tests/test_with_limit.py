@@ -1,0 +1,50 @@
+"""Runs the with_limit helper exactly as executors.md prints it, in bash and zsh."""
+import re
+import shutil
+import subprocess
+import time
+import unittest
+from pathlib import Path
+
+EXECUTORS = Path(__file__).resolve().parent.parent / "skills" / "pr-orchestrator" / "executors.md"
+HELPER = re.search(r"^with_limit\(\) \{\n.*?^\}\n", EXECUTORS.read_text(encoding="utf-8"), re.M | re.S)
+SHELLS = [sh for sh in ("bash", "zsh") if shutil.which(sh)]
+
+
+def run(shell, minutes, command):
+    """Runs `command` through with_limit with captured output; returns (stdout, seconds)."""
+    script = f"{HELPER[0]}minutes={minutes}\n{command}\n"
+    start = time.monotonic()
+    result = subprocess.run([shell, "-c", script], capture_output=True, text=True, timeout=30)
+    return result.stdout, time.monotonic() - start
+
+
+class WithLimitTest(unittest.TestCase):
+    def test_helper_is_printed_in_executors(self):
+        self.assertIsNotNone(HELPER, "executors.md: with_limit() block not found")
+
+    def test_fast_success_returns_at_once_and_passes_stdin(self):
+        # A captured shell must reach EOF right after the command ends, not when the timer would fire.
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                out, seconds = run(shell, 1, "echo hello | with_limit cat; echo rc=$?")
+                self.assertEqual(out, "hello\nrc=0\n")
+                self.assertLess(seconds, 10)
+
+    def test_failure_status_is_returned(self):
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                out, _ = run(shell, 1, "with_limit sh -c 'exit 7' || echo failed=$?")
+                self.assertEqual(out, "failed=7\n")
+
+    def test_run_past_the_limit_is_stopped(self):
+        # minutes=0 makes the timer fire at once, so the stop path runs without waiting a minute.
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                out, seconds = run(shell, 0, "with_limit sleep 20 2>/dev/null; echo rc=$?")
+                self.assertEqual(out, "rc=143\n")
+                self.assertLess(seconds, 10)
+
+
+if __name__ == "__main__":
+    unittest.main()

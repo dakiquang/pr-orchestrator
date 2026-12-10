@@ -61,7 +61,13 @@ gh api "repos/<slug>/contents/<path>?ref=<headRefOid>" --jq .content > "$work/b6
 
 `gh api` fails, or a file comes out empty while the diff adds lines → stop; do not run auditors on an incomplete snapshot. Files larger than 1 MB have no `.content` through this API: state in the prompt that the file exists only in the diff.
 
-Rule files and `.pr-orchestrator.yml` come from the base branch (SKILL.md, section "Which rules win"): fetch the ones that exist into `$work/base<n>` the same way, with `ref=<baseRefName>`. Need to compare with base: fetch the matching base files there too.
+Rule files and `.pr-orchestrator.yml` come from the base branch (SKILL.md, section "Which rules win"): fetch the ones that exist into `$work/base<n>` the same way, with `ref=<baseRefName>`. A 404 there means the file does not exist and is not a failure. For a rule directory, list its files first, then fetch each one:
+
+```bash
+gh api "repos/<slug>/contents/<dir>?ref=<baseRefName>" --jq '.[] | select(.type=="file") | .path'
+```
+
+Need to compare with base: fetch the matching base files there too.
 
 `$work` is outside the repo; it is the only temp location `review` may write. Round-1 and round-2 prompts also live in `$work`.
 

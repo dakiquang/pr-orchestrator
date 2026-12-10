@@ -61,10 +61,10 @@ gh api "repos/<slug>/contents/<path>?ref=<headRefOid>" --jq .content > "$work/b6
 
 `gh api` fails, or a file comes out empty while the diff adds lines → stop; do not run auditors on an incomplete snapshot. Files larger than 1 MB have no `.content` through this API: state in the prompt that the file exists only in the diff.
 
-Rule files and `.pr-orchestrator.yml` come from the base branch (SKILL.md, section "Which rules win"): fetch the ones that exist into `$work/base<n>` the same way, with `ref=<baseRefName>`. A 404 there means the file does not exist and is not a failure. For a rule directory, list its files first, then fetch each one:
+Rule files and `.pr-orchestrator.yml` come from the base branch (SKILL.md, section "Which rules win"): fetch the ones that exist into `$work/base<n>` the same way, with `ref=<baseRefName>`. A 404 there means the file does not exist and is not a failure. For a rule directory, list it, then list every entry of type `dir` the same way until only files remain (local skills keep one folder per skill), and fetch each file:
 
 ```bash
-gh api "repos/<slug>/contents/<dir>?ref=<baseRefName>" --jq '.[] | select(.type=="file") | .path'
+gh api "repos/<slug>/contents/<dir>?ref=<baseRefName>" --jq '.[] | "\(.type) \(.path)"'
 ```
 
 Need to compare with base: fetch the matching base files there too.

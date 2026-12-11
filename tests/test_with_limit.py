@@ -77,6 +77,20 @@ class WithLimitTest(unittest.TestCase):
                 left = subprocess.run(["pgrep", "-fx", marker], capture_output=True, text=True).stdout.split()
                 self.assertEqual(left, [], f"{marker} outlived the limit")
 
+    def test_child_that_ignores_term_dies_even_when_the_command_exits_at_once(self):
+        # Codex exits on SIGTERM at once; a child of it that ignores SIGTERM must still get SIGKILL before the return.
+        marker = "time.sleep(59)"
+        child = f'python3 -c "import signal, time; signal.signal(15, signal.SIG_IGN); {marker}"'
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                out, seconds = run(shell, 0, f"with_limit sh -c '{child} & while :; do sleep 1; done'; echo rc=$?",
+                                   timer=2)
+                self.assertEqual(out, "rc=124\n")
+                self.assertLess(seconds, 25)
+                ps = subprocess.run(["ps", "-A", "-o", "command="], capture_output=True, text=True).stdout
+                self.assertFalse(any(marker in line and "python" in line for line in ps.splitlines()),
+                                 "a child that ignores SIGTERM outlived with_limit")
+
 
 if __name__ == "__main__":
     unittest.main()

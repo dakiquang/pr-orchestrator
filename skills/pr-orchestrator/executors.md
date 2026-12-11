@@ -78,15 +78,21 @@ Need to compare with base: fetch the matching base files there too.
 ```bash
 # Runs "$@" with the caller's stdin/stdout/stderr, stops it after $minutes, and returns its exit status, or 124 when the
 # limit fired: Codex exits 0 on SIGTERM, so the command's own status cannot tell a stopped run from a finished one.
-# At the limit the timer sends SIGTERM to the command's children and the command, then SIGKILL after 10 s.
-# The timer runs in its own subshell with output to /dev/null and is killed with its sleep, so nothing outlives the run.
+# At the limit the timer records the command's direct children and sends SIGTERM to them and the command; whatever is
+# still alive after 10 s gets SIGKILL, even when the command itself already exited (Codex does at once). Deeper
+# descendants are not reached. Before the limit the timer runs in its own subshell with output to /dev/null and is
+# killed with its sleep.
 with_limit() {
   "$@" <&0 &
   pid=$!
-  ( fired=0; trap 'kill "$s" 2>/dev/null; [ "$fired" = 1 ] && exit 124; exit 0' TERM
+  ( fired=0; trap 'if [ "$fired" = 0 ]; then kill "$s" 2>/dev/null; exit 0; fi' TERM
     sleep $((minutes * 60)) & s=$!; wait "$s"
-    fired=1; pkill -TERM -P "$pid"; kill -TERM "$pid"
-    sleep 10 & s=$!; wait "$s"; kill -KILL "$pid"; exit 124 ) >/dev/null 2>&1 &
+    fired=1; set -- $(pgrep -P "$pid"); kill -TERM "$@" "$pid"
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      alive=0; for p in "$pid" "$@"; do kill -0 "$p" && alive=1; done
+      [ "$alive" = 0 ] && break; sleep 1
+    done
+    kill -KILL "$@" "$pid"; exit 124 ) >/dev/null 2>&1 &
   watchdog=$!
   wait "$pid"; rc=$?
   kill "$watchdog" 2>/dev/null; wait "$watchdog"

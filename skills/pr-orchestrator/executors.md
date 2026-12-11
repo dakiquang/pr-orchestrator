@@ -76,15 +76,21 @@ Need to compare with base: fetch the matching base files there too.
 ### Calling Codex
 
 ```bash
-# Runs "$@" with the caller's stdin/stdout/stderr, stops it after $minutes, and returns its exit status (143 when stopped).
+# Runs "$@" with the caller's stdin/stdout/stderr, stops it after $minutes, and returns its exit status, or 124 when the
+# limit fired: Codex exits 0 on SIGTERM, so the command's own status cannot tell a stopped run from a finished one.
+# At the limit the timer sends SIGTERM to the command's children and the command, then SIGKILL after 10 s.
 # The timer runs in its own subshell with output to /dev/null and is killed with its sleep, so nothing outlives the run.
 with_limit() {
   "$@" <&0 &
   pid=$!
-  ( trap 'kill "$s" 2>/dev/null; exit 0' TERM; sleep $((minutes * 60)) & s=$!; wait "$s"; kill "$pid" 2>/dev/null ) >/dev/null 2>&1 &
+  ( fired=0; trap 'kill "$s" 2>/dev/null; [ "$fired" = 1 ] && exit 124; exit 0' TERM
+    sleep $((minutes * 60)) & s=$!; wait "$s"
+    fired=1; pkill -TERM -P "$pid"; kill -TERM "$pid"
+    sleep 10 & s=$!; wait "$s"; kill -KILL "$pid"; exit 124 ) >/dev/null 2>&1 &
   watchdog=$!
   wait "$pid"; rc=$?
-  kill "$watchdog" 2>/dev/null; wait "$watchdog" 2>/dev/null
+  kill "$watchdog" 2>/dev/null; wait "$watchdog"
+  [ $? -eq 124 ] && rc=124
   return "$rc"
 }
 
@@ -100,7 +106,7 @@ with_limit codex exec resume "$thread" --skip-git-repo-check -m "$model" -c 'san
   || { echo "auditor B round 2 failed or timed out: $work/b-r2.err"; exit 1; }   # stop, go to the Fallback table; never read a partial b-r2.md as verdicts
 ```
 
-- Every auditor run (round 1, round 2, follow-up, in any mode) has a time limit of `minutes`: 20 by default, more for a large PR (over ~2,000 diff lines) or high effort. The same number goes into the prompt's time line, so the auditor can plan its reading, and `with_limit` (or the CLI/tool timeout flag, when there is one) stops the run there; the runtime default may be only a few minutes. Record the limit in `state.json`. A stopped run is a timeout: see the Fallback table.
+- Every auditor run (round 1, round 2, follow-up, in any mode) has a time limit of `minutes`: 20 by default, more for a large PR (over ~2,000 diff lines) or high effort. The same number goes into the prompt's time line, so the auditor can plan its reading, and `with_limit` (or the CLI/tool timeout flag, when there is one) stops the run there; the runtime default may be only a few minutes. Record the limit in `state.json`. A stopped run returns 124 from `with_limit`, whatever the auditor's own exit status, and is a timeout: see the Fallback table.
 
 - Round 1 runs in the background: start it with the tool's background/async mode, which keeps the call alive while the parent reviews. The final answer is in `-o`. Take `thread_id` from the `thread.started` event in the JSONL. B fails → follow the Fallback table; do not score with one auditor.
 - Round 2 uses `resume`, not a new session: the auditor keeps what it read in round 1 and does not reread from scratch. `resume` has no `--sandbox` flag, so pass `-c 'sandbox_mode="read-only"'`.

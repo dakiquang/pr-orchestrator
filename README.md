@@ -28,7 +28,7 @@ With the [`skills` CLI](https://github.com/vercel-labs/skills) (Node.js 22.20 or
 npx skills add dakiquang/pr-orchestrator -g
 ```
 
-`-g` installs for your user instead of the current project. Add `-a claude-code` (or `-a codex`, …) to skip the agent prompt. To pin a release, use `dakiquang/pr-orchestrator@v0.4.0`.
+`-g` installs for your user instead of the current project. Add `-a claude-code` (or `-a codex`, …) to skip the agent prompt. To pin a release, use `dakiquang/pr-orchestrator@v0.5.2`.
 
 To update, check first, then update with the same scope you installed with (`-g` for a user install, `-p` for a project install). Without a scope flag the CLI asks, and with `-y` it guesses from the current folder:
 
@@ -43,7 +43,7 @@ With the [GitHub CLI](https://cli.github.com/manual/gh_skill_install) (`gh skill
 gh skill install dakiquang/pr-orchestrator pr-orchestrator --agent claude-code --scope user
 ```
 
-Pin with `pr-orchestrator@v0.4.0` or `--pin v0.4.0`. To update, run `gh skill update pr-orchestrator`; it lists the skills that have updates and asks before updating (`--all` updates every installed skill without asking). A pinned install is skipped until you run `gh skill update pr-orchestrator --unpin`.
+Pin with `pr-orchestrator@v0.5.2` or `--pin v0.5.2`. To update, run `gh skill update pr-orchestrator`; it lists the skills that have updates and asks before updating (`--all` updates every installed skill without asking). A pinned install is skipped until you run `gh skill update pr-orchestrator --unpin`.
 
 Update an install with the tool that made it. An install made by `npx skills` has no GitHub metadata: `gh skill update` skips it with `--all` or when run non-interactively, and run interactively it asks for the source repository and reinstalls the skill as a `gh` install, so keep using `npx skills update` for it. `npx skills update` only knows the installs recorded in its own lock file. The release-download block and the clone symlink below are tracked by neither tool.
 

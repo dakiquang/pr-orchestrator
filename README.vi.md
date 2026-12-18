@@ -28,7 +28,7 @@ Dùng [`skills` CLI](https://github.com/vercel-labs/skills) (cần Node.js 22.20
 npx skills add dakiquang/pr-orchestrator -g
 ```
 
-`-g` cài cho user thay vì cho project hiện tại. Thêm `-a claude-code` (hoặc `-a codex`, …) để khỏi phải chọn agent. Muốn cố định một bản release thì dùng `dakiquang/pr-orchestrator@v0.4.0`.
+`-g` cài cho user thay vì cho project hiện tại. Thêm `-a claude-code` (hoặc `-a codex`, …) để khỏi phải chọn agent. Muốn cố định một bản release thì dùng `dakiquang/pr-orchestrator@v0.5.2`.
 
 Để cập nhật, kiểm tra trước, rồi update với đúng phạm vi đã cài (`-g` nếu cài cho user, `-p` nếu cài cho project). Không ghi phạm vi thì CLI sẽ hỏi; dùng `-y` thì CLI tự đoán theo thư mục đang đứng:
 
@@ -43,7 +43,7 @@ Dùng [GitHub CLI](https://cli.github.com/manual/gh_skill_install) (`gh skill` �
 gh skill install dakiquang/pr-orchestrator pr-orchestrator --agent claude-code --scope user
 ```
 
-Cố định bản bằng `pr-orchestrator@v0.4.0` hoặc `--pin v0.4.0`. Để cập nhật, chạy `gh skill update pr-orchestrator`; lệnh liệt kê các skill có bản mới và hỏi trước khi cập nhật (`--all` cập nhật mọi skill đã cài mà không hỏi). Bản cài đã cố định sẽ bị bỏ qua cho tới khi chạy `gh skill update pr-orchestrator --unpin`.
+Cố định bản bằng `pr-orchestrator@v0.5.2` hoặc `--pin v0.5.2`. Để cập nhật, chạy `gh skill update pr-orchestrator`; lệnh liệt kê các skill có bản mới và hỏi trước khi cập nhật (`--all` cập nhật mọi skill đã cài mà không hỏi). Bản cài đã cố định sẽ bị bỏ qua cho tới khi chạy `gh skill update pr-orchestrator --unpin`.
 
 Bản cài nào thì cập nhật bằng đúng công cụ đã cài nó. Bản do `npx skills` cài không có GitHub metadata: `gh skill update` bỏ qua nó khi chạy với `--all` hoặc không tương tác, còn khi chạy tương tác thì hỏi repo nguồn rồi cài lại skill thành bản của `gh`, nên với bản này hãy tiếp tục dùng `npx skills update`. `npx skills update` chỉ biết các bản cài ghi trong lock file của chính nó. Khối lệnh tải bản release và cách symlink bản clone ở dưới thì không công cụ nào theo dõi.
 

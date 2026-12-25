@@ -149,6 +149,8 @@ check("prompt-followup.md" in executors, "executors.md: follow-up review must us
 check(all("<minutes> minutes" in text for text in (r1, r2, followup_text)) and "with_limit() {" in executors
       and "auditor B round 2 failed or timed out" in executors,
       "prompt-r1/r2/followup.md, executors.md: every auditor run must see its time limit, be stopped there, and fail on a bad exit")
+check('tree "$c"' in executors and "orca terminal close --terminal <handle>" in executors,
+      "executors.md: a stopped auditor must lose its whole process tree, and its orca terminal")
 for phrase, why in [("the agent's session file", "the omp model comes from the agent session file"),
                     ("Skip records with `purpose: auto-thinking`", "auto-thinking records are not the audit model"),
                     ("More than one audit model in the file → treat the model id as unknown", "several audit models mean unknown")]:

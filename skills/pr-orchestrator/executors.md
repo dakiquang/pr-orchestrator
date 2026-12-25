@@ -78,21 +78,23 @@ Need to compare with base: fetch the matching base files there too.
 ```bash
 # Runs "$@" with the caller's stdin/stdout/stderr, stops it after $minutes, and returns its exit status, or 124 when the
 # limit fired: Codex exits 0 on SIGTERM, so the command's own status cannot tell a stopped run from a finished one.
-# At the limit the timer records the command's direct children and sends SIGTERM to them and the command; whatever is
-# still alive after 10 s gets SIGKILL, even when the command itself already exited (Codex does at once). Deeper
-# descendants are not reached. Before the limit the timer runs in its own subshell with output to /dev/null and is
-# killed with its sleep.
+# At the limit the timer records the command's whole process tree (Codex runs its tool commands two levels down) and
+# sends SIGTERM to all of it; whatever is still alive after 10 s gets SIGKILL, along with anything it started meanwhile,
+# even when the command itself already exited (Codex does at once). A process whose own parent has already exited when
+# the tree is read is no longer in it and is not reached. Before the limit the timer runs in its own subshell with
+# output to /dev/null and is killed with its sleep.
 with_limit() {
   "$@" <&0 &
   pid=$!
-  ( fired=0; trap 'if [ "$fired" = 0 ]; then kill "$s" 2>/dev/null; exit 0; fi' TERM
+  ( tree() { for c in $(pgrep -P "$1"); do echo "$c"; tree "$c"; done; }
+    fired=0; trap 'if [ "$fired" = 0 ]; then kill "$s" 2>/dev/null; exit 0; fi' TERM
     sleep $((minutes * 60)) & s=$!; wait "$s"
-    fired=1; set -- $(pgrep -P "$pid"); kill -TERM "$@" "$pid"
+    fired=1; set -- $(tree "$pid"); kill -TERM "$@" "$pid"
     for i in 1 2 3 4 5 6 7 8 9 10; do
       alive=0; for p in "$pid" "$@"; do kill -0 "$p" && alive=1; done
       [ "$alive" = 0 ] && break; sleep 1
     done
-    kill -KILL "$@" "$pid"; exit 124 ) >/dev/null 2>&1 &
+    kill -KILL $(for p in "$pid" "$@"; do echo "$p"; tree "$p"; done); exit 124 ) >/dev/null 2>&1 &
   watchdog=$!
   wait "$pid"; rc=$?
   kill "$watchdog" 2>/dev/null; wait "$watchdog"
@@ -182,9 +184,14 @@ No `worktree create` in `review`. Two terminals, two installed and different age
 orca terminal create --worktree active --command "<agent>" --json
 orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 60000 --json
 orca terminal send --terminal <handle> --text "<round-1 prompt>" --enter --wait-submit 30 --json
+orca terminal wait --terminal <handle> --for tui-idle --timeout-ms <minutes * 60000> --json
 ```
 
-`wait.satisfied` must be true before send. If send has not proven the turn started, do not resend. Read output with `orca terminal read`. Round 2 is another send on the same terminal, with the other auditor's log.
+`wait.satisfied` must be true before send. If send has not proven the turn started, do not resend. Read output with `orca terminal read`. Round 2 is another send on the same terminal, with the other auditor's log, and another wait with the time limit.
+
+Start both limit waits right after their sends, side by side in the tool's background/async mode: each limit counts from the start of its own wait. A wait the runtime cut off is not a timeout; wait again for the time that is left.
+
+The last wait enforces the time limit (section "Calling Codex"). It exits 1 with `error.code` `timeout` when the limit passes, but the agent keeps running: stop it with `orca terminal close --terminal <handle> --json`, which kills its process (`ptyKilled: true`). Never use what a stopped terminal printed as a log. It is a timeout: see the Fallback table; the rerun needs a new terminal. Close only terminals this run created, never `--worktree … --all`.
 
 An agent may still write files even when the prompt forbids it. Porcelain changed → stop, treat that pass as invalid.
 

@@ -1,5 +1,7 @@
 """Runs the with_limit helper exactly as executors.md prints it, in bash and zsh."""
+import os
 import re
+import shlex
 import shutil
 import subprocess
 import time
@@ -90,6 +92,39 @@ class WithLimitTest(unittest.TestCase):
                 ps = subprocess.run(["ps", "-A", "-o", "command="], capture_output=True, text=True).stdout
                 self.assertFalse(any(marker in line and "python" in line for line in ps.splitlines()),
                                  "a child that ignores SIGTERM outlived with_limit")
+
+    def test_deeper_descendants_are_stopped_too(self):
+        # Codex runs as node -> native binary -> tool command, so the commands it starts are never direct children.
+        # The last level ignores SIGTERM, so only the timer's SIGKILL can end it.
+        # The marker carries this run's PID: the cleanup below must never kill another process.
+        marker = f"time.sleep(58.{os.getpid()}1)"
+        leaf = f"import signal, time; signal.signal(15, signal.SIG_IGN); {marker}"
+        middle = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {leaf!r}])"
+        top = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {middle!r}])"
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                out, seconds = run(shell, 0, f"with_limit python3 -c {shlex.quote(top)}; echo rc=$?", timer=3)
+                ps = subprocess.run(["ps", "-A", "-o", "pid=,command="], capture_output=True, text=True).stdout
+                left = [line.split()[0] for line in ps.splitlines() if marker in line and "ython" in line]
+                for pid in left:
+                    subprocess.run(["kill", "-KILL", pid])
+                self.assertEqual(out, "rc=124\n")
+                self.assertLess(seconds, 25)
+                self.assertEqual(left, [], "a deeper descendant outlived with_limit")
+
+    def test_process_started_during_the_grace_is_stopped_too(self):
+        # The loop survives SIGTERM and starts a new sleep after the first tree was recorded.
+        marker = f"sleep 46.{os.getpid()}1"
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                out, seconds = run(shell, 0, f"with_limit sh -c 'trap : TERM; while :; do {marker}; done'; echo rc=$?",
+                                   timer=2)
+                left = subprocess.run(["pgrep", "-fx", marker], capture_output=True, text=True).stdout.split()
+                for pid in left:
+                    subprocess.run(["kill", "-KILL", pid])
+                self.assertEqual(out, "rc=124\n")
+                self.assertLess(seconds, 25)
+                self.assertEqual(left, [], "a process started during the grace outlived with_limit")
 
 
 if __name__ == "__main__":

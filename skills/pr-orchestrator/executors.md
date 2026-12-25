@@ -79,9 +79,10 @@ Need to compare with base: fetch the matching base files there too.
 # Runs "$@" with the caller's stdin/stdout/stderr, stops it after $minutes, and returns its exit status, or 124 when the
 # limit fired: Codex exits 0 on SIGTERM, so the command's own status cannot tell a stopped run from a finished one.
 # At the limit the timer records the command's whole process tree (Codex runs its tool commands two levels down) and
-# sends SIGTERM to all of it; whatever is still alive after 10 s gets SIGKILL, even when the command itself already
-# exited (Codex does at once). A process whose own parent had already exited is no longer in the tree and is not
-# reached. Before the limit the timer runs in its own subshell with output to /dev/null and is killed with its sleep.
+# sends SIGTERM to all of it; whatever is still alive after 10 s gets SIGKILL, along with anything it started meanwhile,
+# even when the command itself already exited (Codex does at once). A process whose own parent has already exited when
+# the tree is read is no longer in it and is not reached. Before the limit the timer runs in its own subshell with
+# output to /dev/null and is killed with its sleep.
 with_limit() {
   "$@" <&0 &
   pid=$!
@@ -93,7 +94,7 @@ with_limit() {
       alive=0; for p in "$pid" "$@"; do kill -0 "$p" && alive=1; done
       [ "$alive" = 0 ] && break; sleep 1
     done
-    kill -KILL "$@" "$pid"; exit 124 ) >/dev/null 2>&1 &
+    kill -KILL $(for p in "$pid" "$@"; do echo "$p"; tree "$p"; done); exit 124 ) >/dev/null 2>&1 &
   watchdog=$!
   wait "$pid"; rc=$?
   kill "$watchdog" 2>/dev/null; wait "$watchdog"
@@ -187,6 +188,8 @@ orca terminal wait --terminal <handle> --for tui-idle --timeout-ms <minutes * 60
 ```
 
 `wait.satisfied` must be true before send. If send has not proven the turn started, do not resend. Read output with `orca terminal read`. Round 2 is another send on the same terminal, with the other auditor's log, and another wait with the time limit.
+
+Start both limit waits right after their sends, side by side in the tool's background/async mode: each limit counts from the start of its own wait. A wait the runtime cut off is not a timeout; wait again for the time that is left.
 
 The last wait enforces the time limit (section "Calling Codex"). It exits 1 with `error.code` `timeout` when the limit passes, but the agent keeps running: stop it with `orca terminal close --terminal <handle> --json`, which kills its process (`ptyKilled: true`). Never use what a stopped terminal printed as a log. It is a timeout: see the Fallback table; the rerun needs a new terminal. Close only terminals this run created, never `--worktree … --all`.
 
